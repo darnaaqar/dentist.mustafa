@@ -160,7 +160,7 @@ class _DentalArchPainter extends CustomPainter {
       canvas.translate(x, y);
       canvas.rotate(angle);
       final rect = RRect.fromRectAndRadius(
-        const Rect.fromCenter(center: Offset.zero, width: 13, height: 19),
+        Rect.fromCenter(center: Offset.zero, width: 13, height: 19),
         const Radius.circular(5),
       );
       canvas.drawRRect(rect, enamel);
