@@ -41,6 +41,7 @@ void main() {
 
     await tester.tap(find.text('Services'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Orthodontic consultation'), 400);
     expect(find.text('Orthodontic consultation'), findsOneWidget);
 
     await tester.tap(find.text('Clinic'));
