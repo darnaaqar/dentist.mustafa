@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_language.dart';
 import '../../core/app_theme.dart';
@@ -56,7 +56,7 @@ class ServicesScreen extends StatelessWidget {
             return ListView.separated(
               padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
               itemCount: services.length + 1,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 if (index == 0) {
                   return Padding(

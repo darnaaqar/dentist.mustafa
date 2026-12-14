@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_language.dart';
 import '../../core/app_theme.dart';
@@ -53,7 +53,7 @@ class ClinicScreen extends StatelessWidget {
                             width: 92,
                             height: 112,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
+                            errorBuilder: (_, _, _) => Container(
                               width: 92,
                               height: 112,
                               color: AppColors.turquoise,

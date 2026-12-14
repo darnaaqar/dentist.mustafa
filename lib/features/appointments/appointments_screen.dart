@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_language.dart';
 import '../../core/app_theme.dart';
 import '../../data/auth_controller.dart';
 import '../../data/clinic_repository.dart';
 import '../../domain/clinic_models.dart';
-import 'auth_screen.dart';
+import '../auth/auth_screen.dart';
 
 class AppointmentsScreen extends StatefulWidget {
   const AppointmentsScreen({
