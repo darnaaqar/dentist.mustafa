@@ -33,6 +33,8 @@ void main() {
 
     await tester.tap(find.text('EN'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
 
     expect(find.text('Care for your smile starts here'), findsOneWidget);
     expect(find.textContaining('Demo'), findsNothing);
