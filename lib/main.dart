@@ -27,11 +27,5 @@ Future<void> main() async {
     clinicRepository: clinicRepository,
   );
 
-  runApp(
-    DrMustafaApp(
-      auth: auth,
-      clinicRepository: clinicRepository,
-      demoMode: _demoMode,
-    ),
-  );
+  runApp(DrMustafaApp(auth: auth, clinicRepository: clinicRepository));
 }

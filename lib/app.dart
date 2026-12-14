@@ -9,18 +9,17 @@ import 'features/clinic/clinic_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/services/services_screen.dart';
 import 'features/doctor/doctor_dashboard_screen.dart';
+import 'features/shared/dental_illustrations.dart';
 
 class DrMustafaApp extends StatefulWidget {
   const DrMustafaApp({
     super.key,
     required this.auth,
     required this.clinicRepository,
-    required this.demoMode,
   });
 
   final AuthController auth;
   final ClinicRepository clinicRepository;
-  final bool demoMode;
 
   @override
   State<DrMustafaApp> createState() => _DrMustafaAppState();
@@ -52,7 +51,6 @@ class _DrMustafaAppState extends State<DrMustafaApp> {
           home: ClinicShell(
             auth: widget.auth,
             clinicRepository: widget.clinicRepository,
-            demoMode: widget.demoMode,
             language: language,
             onLanguageChanged: (next) => _language.value = next,
           ),
@@ -67,14 +65,12 @@ class ClinicShell extends StatefulWidget {
     super.key,
     required this.auth,
     required this.clinicRepository,
-    required this.demoMode,
     required this.language,
     required this.onLanguageChanged,
   });
 
   final AuthController auth;
   final ClinicRepository clinicRepository;
-  final bool demoMode;
   final AppLanguage language;
   final ValueChanged<AppLanguage> onLanguageChanged;
 
@@ -151,7 +147,6 @@ class _ClinicShellState extends State<ClinicShell> {
           ),
           body: Column(
             children: [
-              if (widget.demoMode) const _DemoNotice(),
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, constraints) {
@@ -219,8 +214,12 @@ class _ClinicShellState extends State<ClinicShell> {
     return [
       for (int index = 0; index < _labels.length; index++)
         NavigationDestination(
-          icon: Icon(icons[index]),
-          selectedIcon: Icon(selectedIcons[index]),
+          icon: index == 1
+              ? const DentalToothMark(size: 22)
+              : Icon(icons[index]),
+          selectedIcon: index == 1
+              ? const DentalToothMark(size: 24)
+              : Icon(selectedIcons[index]),
           label: _labels[index],
         ),
     ];
@@ -247,26 +246,6 @@ class _BrandMark extends StatelessWidget {
           alignment: Alignment.center,
           child: const Icon(Icons.medical_services, color: AppColors.turquoise),
         ),
-      ),
-    );
-  }
-}
-
-class _DemoNotice extends StatelessWidget {
-  const _DemoNotice();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      color: AppColors.navy,
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-      child: Text(
-        Directionality.of(context) == TextDirection.rtl
-            ? 'نسخة تجريبية — لا تُرسل بيانات إلى Firebase'
-            : 'Demo build — no information is sent to Firebase',
-        textAlign: TextAlign.center,
-        style: const TextStyle(color: AppColors.white, fontSize: 12),
       ),
     );
   }

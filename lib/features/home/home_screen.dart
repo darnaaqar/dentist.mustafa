@@ -5,6 +5,7 @@ import '../../core/app_theme.dart';
 import '../../data/auth_controller.dart';
 import '../../data/clinic_repository.dart';
 import '../../domain/clinic_models.dart';
+import '../shared/dental_illustrations.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -342,7 +343,7 @@ class _ServicePreview extends StatelessWidget {
         for (final service in services)
           ActionChip(
             onPressed: onTap,
-            avatar: const Icon(Icons.medical_services_outlined, size: 18),
+            avatar: const DentalToothMark(size: 20),
             label: Text(service.name(language.isArabic)),
             backgroundColor: AppColors.white,
             side: const BorderSide(color: AppColors.line),

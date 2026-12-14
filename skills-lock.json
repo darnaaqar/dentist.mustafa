@@ -79,6 +79,14 @@
       "source": "thienqo/flutter-skills",
       "sourceType": "github"
     },
+    "handoff": {
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
+      "computedHash": "1b0bcb3a4fc86b2fd3ced50146d519ae7a244097b56c9ae5c806e81654fddafb",
+      "installMode": "copy",
+      "skillPath": "skills/productivity/handoff/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
     "icon-generator": {
       "commit": "1ae6249313329e84e331d6baa8ac87429e8648e2",
       "computedHash": "4782eb5e28217b59b362839c5c0a490af9e001b904d66cc777e80538d785623b",

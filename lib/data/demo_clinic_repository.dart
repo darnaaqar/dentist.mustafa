@@ -34,6 +34,62 @@ class DemoClinicRepository implements ClinicRepository {
       descriptionEn: 'Ask the clinic about available options.',
       sortOrder: 3,
     ),
+    ClinicService(
+      id: 'filling',
+      nameAr: 'حشوات الأسنان',
+      nameEn: 'Dental fillings',
+      descriptionAr: 'استفسر عن خيارات ترميم الأسنان بعد الفحص.',
+      descriptionEn: 'Ask about tooth restoration options after an exam.',
+      sortOrder: 4,
+    ),
+    ClinicService(
+      id: 'root_canal',
+      nameAr: 'استشارة علاج العصب',
+      nameEn: 'Root canal consultation',
+      descriptionAr: 'احجز تقييماً لمناقشة الخيارات المناسبة لحالتك.',
+      descriptionEn: 'Request an assessment to discuss suitable options.',
+      sortOrder: 5,
+    ),
+    ClinicService(
+      id: 'crowns_bridges',
+      nameAr: 'التيجان والجسور',
+      nameEn: 'Crowns and bridges',
+      descriptionAr: 'تعرف على الخيارات بعد تقييم طبيب الأسنان.',
+      descriptionEn: 'Explore options after a dentist assessment.',
+      sortOrder: 6,
+    ),
+    ClinicService(
+      id: 'extraction',
+      nameAr: 'استشارة خلع الأسنان',
+      nameEn: 'Tooth extraction consultation',
+      descriptionAr: 'اطلب تقييماً سريرياً قبل تحديد الإجراء المناسب.',
+      descriptionEn: 'Request an assessment before deciding on a procedure.',
+      sortOrder: 7,
+    ),
+    ClinicService(
+      id: 'orthodontics',
+      nameAr: 'استشارة تقويم الأسنان',
+      nameEn: 'Orthodontic consultation',
+      descriptionAr: 'ناقش خيارات التقويم وخطوات التقييم الأولي.',
+      descriptionEn: 'Discuss orthodontic options and an initial assessment.',
+      sortOrder: 8,
+    ),
+    ClinicService(
+      id: 'whitening',
+      nameAr: 'استشارة تبييض الأسنان',
+      nameEn: 'Teeth whitening consultation',
+      descriptionAr: 'استفسر عن خيارات التبييض الملائمة بعد الفحص.',
+      descriptionEn: 'Ask about whitening options suitable after an exam.',
+      sortOrder: 9,
+    ),
+    ClinicService(
+      id: 'gum_care',
+      nameAr: 'استشارة صحة اللثة',
+      nameEn: 'Gum health consultation',
+      descriptionAr: 'احجز تقييماً لصحة اللثة وخيارات العناية المتاحة.',
+      descriptionEn: 'Request a gum health assessment and care discussion.',
+      sortOrder: 10,
+    ),
   ];
 
   @override
@@ -114,7 +170,7 @@ class DemoClinicRepository implements ClinicRepository {
   }
 
   @override
-  Future<bool> isClinicAdmin(String uid) async => uid == 'demo-doctor';
+  Future<bool> isClinicAdmin(String uid) async => uid == 'local-clinic-team';
 
   void dispose() => _changes.close();
 }

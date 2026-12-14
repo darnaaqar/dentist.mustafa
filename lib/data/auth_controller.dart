@@ -83,9 +83,8 @@ class AuthController extends ChangeNotifier {
   void enterDemoPatient() {
     if (!demoMode) return;
     _demoUser = const ClinicUser(
-      uid: 'demo-patient',
-      email: 'demo.patient@example.invalid',
-      displayName: 'Demo patient',
+      uid: 'local-patient',
+      email: 'patient@local.invalid',
       isDemo: true,
     );
     notifyListeners();
@@ -94,9 +93,8 @@ class AuthController extends ChangeNotifier {
   void enterDemoDoctor() {
     if (!demoMode) return;
     _demoUser = const ClinicUser(
-      uid: 'demo-doctor',
-      email: 'demo.doctor@example.invalid',
-      displayName: 'Demo doctor',
+      uid: 'local-clinic-team',
+      email: 'clinic-team@local.invalid',
       isAdmin: true,
       isDemo: true,
     );

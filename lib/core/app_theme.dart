@@ -5,7 +5,9 @@ abstract final class AppColors {
   static const navyDeep = Color(0xFF0A1929);
   static const turquoise = Color(0xFF12C7D9);
   static const turquoiseDark = Color(0xFF087C89);
+  static const turquoiseWash = Color(0xFFE4F8FA);
   static const background = Color(0xFFF4F8FB);
+  static const surfaceTint = Color(0xFFEDF4F7);
   static const muted = Color(0xFF627487);
   static const line = Color(0xFFE1E8EF);
   static const white = Color(0xFFFFFFFF);
@@ -22,8 +24,10 @@ abstract final class AppTheme {
           onPrimary: AppColors.white,
           secondary: AppColors.turquoise,
           onSecondary: AppColors.navy,
+          tertiary: AppColors.turquoiseDark,
           surface: AppColors.white,
           onSurface: AppColors.navy,
+          outline: AppColors.line,
           error: const Color(0xFFB3261E),
         );
 
@@ -36,6 +40,39 @@ abstract final class AppTheme {
         foregroundColor: AppColors.navy,
         centerTitle: false,
         elevation: 0,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: AppColors.white,
+        indicatorColor: AppColors.turquoiseWash,
+        height: 74,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          return TextStyle(
+            color: states.contains(WidgetState.selected)
+                ? AppColors.navy
+                : AppColors.muted,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w700
+                : FontWeight.w500,
+          );
+        }),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(0, 50),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, 48),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          side: const BorderSide(color: AppColors.line),
+        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -58,6 +95,13 @@ abstract final class AppTheme {
       ),
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.navy,
+        contentTextStyle: TextStyle(color: AppColors.white),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: AppColors.line,
+        thickness: 1,
+        space: 1,
       ),
     );
   }

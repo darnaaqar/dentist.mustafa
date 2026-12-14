@@ -54,3 +54,4 @@ firebase-debug.log
 firebase.local.json
 /android/app/google-services.json
 node_modules/
+/.scratch/

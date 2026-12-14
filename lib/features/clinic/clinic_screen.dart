@@ -6,6 +6,7 @@ import '../../data/auth_controller.dart';
 import '../../data/clinic_repository.dart';
 import '../../domain/clinic_models.dart';
 import '../auth/auth_screen.dart';
+import 'privacy_screen.dart';
 
 class ClinicScreen extends StatelessWidget {
   const ClinicScreen({
@@ -113,6 +114,21 @@ class ClinicScreen extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             _ClinicInfo(repository: clinicRepository, language: language),
+            const SizedBox(height: 6),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => PrivacyScreen(
+                    language: language,
+                    localOnlyMode: auth.demoMode,
+                  ),
+                ),
+              ),
+              icon: const Icon(Icons.privacy_tip_outlined),
+              label: Text(
+                language.choose('الخصوصية والبيانات', 'Privacy and data'),
+              ),
+            ),
             const SizedBox(height: 12),
             AnimatedBuilder(
               animation: auth,
@@ -200,16 +216,21 @@ class _AccountCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    user.displayName ?? user.email,
+                    user.isDemo
+                        ? user.isAdmin
+                              ? language.choose('فريق العيادة', 'Clinic team')
+                              : language.choose('حساب مراجع', 'Patient account')
+                        : user.displayName ?? user.email,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       color: AppColors.navy,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  Text(
-                    user.email,
-                    style: const TextStyle(color: AppColors.muted),
-                  ),
+                  if (!user.isDemo)
+                    Text(
+                      user.email,
+                      style: const TextStyle(color: AppColors.muted),
+                    ),
                   if (user.isAdmin) ...[
                     const SizedBox(height: 12),
                     OutlinedButton.icon(

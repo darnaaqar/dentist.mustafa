@@ -4,6 +4,7 @@ import '../../core/app_language.dart';
 import '../../core/app_theme.dart';
 import '../../data/clinic_repository.dart';
 import '../../domain/clinic_models.dart';
+import '../shared/dental_illustrations.dart';
 
 class ServicesScreen extends StatelessWidget {
   const ServicesScreen({
@@ -59,17 +60,7 @@ class ServicesScreen extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 if (index == 0) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Text(
-                      language.choose('خدمات العيادة', 'Clinic services'),
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(
-                            color: AppColors.navy,
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
-                  );
+                  return _ServicesHeader(language: language);
                 }
                 final service = services[index - 1];
                 return _ServiceTile(
@@ -81,6 +72,63 @@ class ServicesScreen extends StatelessWidget {
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+class _ServicesHeader extends StatelessWidget {
+  const _ServicesHeader({required this.language});
+
+  final AppLanguage language;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isArabic = language.isArabic;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(18, 18, 12, 14),
+      decoration: BoxDecoration(
+        color: AppColors.navy,
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  isArabic ? 'رعاية تبدأ بالاهتمام' : 'Care shaped around you',
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: AppColors.turquoise,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  language.choose('خدمات العيادة', 'Clinic services'),
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  isArabic
+                      ? 'اختر الخدمة لبدء طلب موعد.'
+                      : 'Choose a service to request an appointment.',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.white.withValues(alpha: 0.78),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          DentalArchArtwork(width: 126, height: 96, color: AppColors.turquoise),
+        ],
       ),
     );
   }
@@ -116,13 +164,11 @@ class _ServiceTile extends StatelessWidget {
               width: 46,
               height: 46,
               decoration: BoxDecoration(
-                color: AppColors.turquoise.withValues(alpha: 0.14),
+                color: AppColors.turquoiseWash,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: const Icon(
-                Icons.medical_services_outlined,
-                color: AppColors.navy,
-              ),
+              alignment: Alignment.center,
+              child: const DentalToothMark(size: 31),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -143,6 +189,28 @@ class _ServiceTile extends StatelessWidget {
                       context,
                     ).textTheme.bodyMedium?.copyWith(color: AppColors.muted),
                   ),
+                  if (service.durationMinutes != null ||
+                      service.priceLabel(isArabic)?.isNotEmpty == true) ...[
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        if (service.durationMinutes != null)
+                          _ServiceDetailChip(
+                            icon: Icons.schedule_outlined,
+                            label: isArabic
+                                ? '${service.durationMinutes} دقيقة تقريباً'
+                                : 'About ${service.durationMinutes} min',
+                          ),
+                        if (service.priceLabel(isArabic)?.isNotEmpty == true)
+                          _ServiceDetailChip(
+                            icon: Icons.payments_outlined,
+                            label: service.priceLabel(isArabic)!,
+                          ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: 8),
                   TextButton.icon(
                     onPressed: onBook,
@@ -157,6 +225,27 @@ class _ServiceTile extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _ServiceDetailChip extends StatelessWidget {
+  const _ServiceDetailChip({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Chip(
+      avatar: Icon(icon, size: 16, color: AppColors.turquoiseDark),
+      label: Text(label),
+      labelStyle: Theme.of(
+        context,
+      ).textTheme.labelSmall?.copyWith(color: AppColors.navy),
+      backgroundColor: AppColors.surfaceTint,
+      side: BorderSide.none,
+      visualDensity: VisualDensity.compact,
     );
   }
 }

@@ -1,4 +1,4 @@
-name: Demo APK
+name: Android Test APK
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: demo-apk-${{ github.ref }}
+  group: android-test-apk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -58,13 +58,13 @@ jobs:
       - name: Test
         run: flutter test
 
-      - name: Build Demo APK
+      - name: Build Android Test APK
         run: flutter build apk --release --dart-define=DEMO_MODE=true
 
-      - name: Upload Demo APK
+      - name: Upload Android Test APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: dr-mustafa-demo-apk
+          name: dr-mustafa-test-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 90

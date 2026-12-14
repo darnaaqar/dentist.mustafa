@@ -70,7 +70,7 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(isArabic ? 'حساب العيادة' : 'Clinic account')),
+      appBar: AppBar(title: Text(isArabic ? 'الحساب' : 'Account')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
@@ -98,7 +98,9 @@ class _AuthScreenState extends State<AuthScreen> {
                       const SizedBox(height: 10),
                       Text(
                         widget.auth.demoMode
-                            ? (isArabic ? 'وضع تجريبي' : 'Demo access')
+                            ? (isArabic
+                                  ? 'اختر طريقة المتابعة'
+                                  : 'Choose how to continue')
                             : _createAccount
                             ? (isArabic
                                   ? 'إنشاء حساب مراجع'
@@ -114,8 +116,8 @@ class _AuthScreenState extends State<AuthScreen> {
                       Text(
                         widget.auth.demoMode
                             ? (isArabic
-                                  ? 'اختر دوراً لاستعراض واجهات التطبيق ببيانات محلية.'
-                                  : 'Choose a role to explore the app with local sample data.')
+                                  ? 'تابع بصفتك مراجعاً أو ضمن فريق العيادة.'
+                                  : 'Continue as a patient or clinic team member.')
                             : isArabic
                             ? 'يُستخدم الحساب لعرض مواعيدك فقط.'
                             : 'Your account is used to show your own appointments.',
@@ -126,23 +128,17 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                       const SizedBox(height: 20),
                       if (widget.auth.demoMode) ...[
-                        const Divider(height: 28),
-                        Text(
-                          isArabic ? 'تجربة الواجهات' : 'Try the demo screens',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.labelLarge,
-                        ),
-                        const SizedBox(height: 8),
-                        OutlinedButton.icon(
+                        FilledButton.icon(
                           onPressed: () {
                             widget.auth.enterDemoPatient();
                             Navigator.of(context).pop();
                           },
                           icon: const Icon(Icons.person_outline),
                           label: Text(
-                            isArabic ? 'تجربة المراجع' : 'Demo patient',
+                            isArabic ? 'متابعة كمراجع' : 'Continue as patient',
                           ),
                         ),
+                        const SizedBox(height: 8),
                         OutlinedButton.icon(
                           onPressed: () {
                             widget.auth.enterDemoDoctor();
@@ -150,17 +146,10 @@ class _AuthScreenState extends State<AuthScreen> {
                           },
                           icon: const Icon(Icons.medical_services_outlined),
                           label: Text(
-                            isArabic ? 'تجربة الطبيب' : 'Demo doctor',
+                            isArabic
+                                ? 'دخول طاقم العيادة'
+                                : 'Clinic staff access',
                           ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          isArabic
-                              ? 'النسخة التجريبية لا تتصل بقاعدة البيانات.'
-                              : 'Demo mode does not connect to the database.',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: AppColors.muted),
                         ),
                       ] else ...[
                         if (_createAccount) ...[

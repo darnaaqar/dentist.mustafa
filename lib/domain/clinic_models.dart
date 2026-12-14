@@ -51,6 +51,9 @@ class ClinicService {
     required this.descriptionAr,
     required this.descriptionEn,
     required this.sortOrder,
+    this.durationMinutes,
+    this.priceLabelAr,
+    this.priceLabelEn,
   });
 
   final String id;
@@ -59,9 +62,13 @@ class ClinicService {
   final String descriptionAr;
   final String descriptionEn;
   final int sortOrder;
+  final int? durationMinutes;
+  final String? priceLabelAr;
+  final String? priceLabelEn;
 
   String name(bool isArabic) => isArabic ? nameAr : nameEn;
   String description(bool isArabic) => isArabic ? descriptionAr : descriptionEn;
+  String? priceLabel(bool isArabic) => isArabic ? priceLabelAr : priceLabelEn;
 
   factory ClinicService.fromMap(String id, Map<String, dynamic> data) {
     return ClinicService(
@@ -71,6 +78,9 @@ class ClinicService {
       descriptionAr: data['descriptionAr'] as String? ?? '',
       descriptionEn: data['descriptionEn'] as String? ?? '',
       sortOrder: data['sortOrder'] as int? ?? 0,
+      durationMinutes: data['durationMinutes'] as int?,
+      priceLabelAr: data['priceLabelAr'] as String?,
+      priceLabelEn: data['priceLabelEn'] as String?,
     );
   }
 }
