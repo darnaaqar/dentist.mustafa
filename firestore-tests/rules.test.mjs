@@ -1,0 +1,167 @@
+import { readFile } from 'node:fs/promises';
+import { after, before, beforeEach, test } from 'node:test';
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+} from '@firebase/rules-unit-testing';
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  serverTimestamp,
+  setDoc,
+  Timestamp,
+  updateDoc,
+} from 'firebase/firestore';
+
+const projectId = 'demo-dr-mustafa-rules';
+const clinicPath = 'clinics/dr_mustafa';
+let testEnvironment;
+
+before(async () => {
+  const rules = await readFile(new URL('../firestore.rules', import.meta.url), 'utf8');
+  testEnvironment = await initializeTestEnvironment({
+    projectId,
+    firestore: { rules },
+  });
+});
+
+beforeEach(async () => {
+  await testEnvironment.clearFirestore();
+  await testEnvironment.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, clinicPath), {
+      nameAr: 'عيادة د. مصطفى',
+      nameEn: 'Dr Mustafa Dental Clinic',
+    });
+    await setDoc(doc(db, `${clinicPath}/services/checkup`), {
+      active: true,
+      sortOrder: 1,
+    });
+    await setDoc(doc(db, `${clinicPath}/services/hidden`), {
+      active: false,
+      sortOrder: 2,
+    });
+    await setDoc(doc(db, `${clinicPath}/admins/doctor`), { enabled: true });
+  });
+});
+
+after(async () => {
+  await testEnvironment?.cleanup();
+});
+
+function pendingAppointment(patientUid = 'patient') {
+  return {
+    patientUid,
+    serviceId: 'checkup',
+    preferredStart: Timestamp.fromDate(new Date(Date.now() + 60 * 60 * 1000)),
+    status: 'pending',
+    createdAt: serverTimestamp(),
+  };
+}
+
+test('clinic profile and active services are public; inactive services are hidden', async () => {
+  const db = testEnvironment.unauthenticatedContext().firestore();
+  await assertSucceeds(getDoc(doc(db, clinicPath)));
+  await assertSucceeds(getDoc(doc(db, `${clinicPath}/services/checkup`)));
+  await assertFails(getDoc(doc(db, `${clinicPath}/services/hidden`)));
+  await assertFails(getDocs(collection(db, `${clinicPath}/appointments`)));
+});
+
+test('patients can create a future pending request for themselves only', async () => {
+  const db = testEnvironment.authenticatedContext('patient').firestore();
+  await assertSucceeds(
+    setDoc(
+      doc(db, `${clinicPath}/appointments/patient-request`),
+      pendingAppointment(),
+    ),
+  );
+  await assertFails(
+    setDoc(
+      doc(db, `${clinicPath}/appointments/other-patient-request`),
+      pendingAppointment('someone-else'),
+    ),
+  );
+  await assertFails(
+    setDoc(doc(db, `${clinicPath}/appointments/inactive-service`), {
+      ...pendingAppointment(),
+      serviceId: 'hidden',
+    }),
+  );
+});
+
+test('patients can read and delete their own request, but not another patient request', async () => {
+  await testEnvironment.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(
+      doc(db, `${clinicPath}/appointments/owned`),
+      pendingAppointment('patient'),
+    );
+    await setDoc(
+      doc(db, `${clinicPath}/appointments/private`),
+      pendingAppointment('someone-else'),
+    );
+  });
+
+  const db = testEnvironment.authenticatedContext('patient').firestore();
+  await assertSucceeds(getDoc(doc(db, `${clinicPath}/appointments/owned`)));
+  await assertFails(getDoc(doc(db, `${clinicPath}/appointments/private`)));
+  await assertSucceeds(deleteDoc(doc(db, `${clinicPath}/appointments/owned`)));
+  await assertFails(deleteDoc(doc(db, `${clinicPath}/appointments/private`)));
+});
+
+test('only an enabled clinic admin can update appointment status', async () => {
+  await testEnvironment.withSecurityRulesDisabled(async (context) => {
+    await setDoc(
+      doc(context.firestore(), `${clinicPath}/appointments/review`),
+      pendingAppointment(),
+    );
+  });
+
+  const patientDb = testEnvironment.authenticatedContext('patient').firestore();
+  await assertFails(
+    updateDoc(doc(patientDb, `${clinicPath}/appointments/review`), {
+      status: 'confirmed',
+      updatedAt: serverTimestamp(),
+    }),
+  );
+
+  const adminDb = testEnvironment.authenticatedContext('doctor').firestore();
+  await assertSucceeds(
+    updateDoc(doc(adminDb, `${clinicPath}/appointments/review`), {
+      status: 'confirmed',
+      updatedAt: serverTimestamp(),
+    }),
+  );
+  await assertFails(
+    updateDoc(doc(adminDb, `${clinicPath}/appointments/review`), {
+      patientUid: 'changed-owner',
+      status: 'confirmed',
+      updatedAt: serverTimestamp(),
+    }),
+  );
+});
+
+test('users can create their own basic profile but cannot self-assign extra roles', async () => {
+  const db = testEnvironment.authenticatedContext('patient').firestore();
+  await assertSucceeds(
+    setDoc(doc(db, 'users/patient'), {
+      email: 'patient@example.com',
+      displayName: 'Clinic patient',
+      createdAt: serverTimestamp(),
+    }),
+  );
+  await assertFails(
+    setDoc(doc(db, 'users/attacker'), {
+      email: 'patient@example.com',
+      displayName: 'Clinic patient',
+      role: 'admin',
+      createdAt: serverTimestamp(),
+    }),
+  );
+  await assertSucceeds(getDoc(doc(db, 'users/patient')));
+  await assertFails(getDoc(doc(db, 'users/attacker')));
+});

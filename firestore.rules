@@ -1,0 +1,73 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function clinicAdmin(clinicId) {
+      let adminPath = /databases/$(database)/documents/clinics/$(clinicId)/admins/$(request.auth.uid);
+      return signedIn()
+          && exists(adminPath)
+          && get(adminPath).data.enabled == true;
+    }
+
+    match /users/{userId} {
+      allow create: if signedIn()
+          && request.auth.uid == userId
+          && request.resource.data.keys().hasAll(['email', 'displayName', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['email', 'displayName', 'createdAt'])
+          && request.resource.data.email is string
+          && request.resource.data.email.size() > 3
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() >= 2
+          && request.resource.data.createdAt == request.time;
+      allow read, delete: if signedIn() && request.auth.uid == userId;
+      allow update: if false;
+    }
+
+    match /clinics/{clinicId} {
+      allow read: if true;
+      allow write: if clinicAdmin(clinicId);
+
+      match /admins/{adminId} {
+        allow read: if signedIn() && (request.auth.uid == adminId || clinicAdmin(clinicId));
+        allow write: if clinicAdmin(clinicId);
+      }
+
+      match /services/{serviceId} {
+        allow read: if resource.data.active == true;
+        allow create, update, delete: if clinicAdmin(clinicId);
+      }
+
+      match /appointments/{appointmentId} {
+        allow read: if clinicAdmin(clinicId)
+            || (signedIn() && resource.data.patientUid == request.auth.uid);
+
+        allow create: if signedIn()
+            && request.resource.data.keys().hasAll([
+              'patientUid', 'serviceId', 'preferredStart', 'status', 'createdAt'
+            ])
+            && request.resource.data.keys().hasOnly([
+              'patientUid', 'serviceId', 'preferredStart', 'status', 'createdAt'
+            ])
+            && request.resource.data.patientUid == request.auth.uid
+            && request.resource.data.serviceId is string
+            && get(/databases/$(database)/documents/clinics/$(clinicId)/services/$(request.resource.data.serviceId)).data.active == true
+            && request.resource.data.preferredStart is timestamp
+            && request.resource.data.preferredStart > request.time
+            && request.resource.data.status == 'pending'
+            && request.resource.data.createdAt == request.time;
+
+        allow update: if clinicAdmin(clinicId)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+            && request.resource.data.status in ['confirmed', 'declined', 'completed']
+            && request.resource.data.updatedAt == request.time;
+
+        allow delete: if clinicAdmin(clinicId)
+            || (signedIn() && resource.data.patientUid == request.auth.uid);
+      }
+    }
+  }
+}

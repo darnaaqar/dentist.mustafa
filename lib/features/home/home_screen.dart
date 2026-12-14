@@ -1,0 +1,440 @@
+import 'package:flutter/material.dart';
+
+import '../../core/app_language.dart';
+import '../../core/app_theme.dart';
+import '../../data/auth_controller.dart';
+import '../../data/clinic_repository.dart';
+import '../../domain/clinic_models.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({
+    super.key,
+    required this.auth,
+    required this.clinicRepository,
+    required this.language,
+    required this.onBookAppointment,
+    required this.onViewServices,
+  });
+
+  final AuthController auth;
+  final ClinicRepository clinicRepository;
+  final AppLanguage language;
+  final VoidCallback onBookAppointment;
+  final VoidCallback onViewServices;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  late Future<ClinicProfile> _profile;
+
+  bool get isArabic => widget.language.isArabic;
+
+  @override
+  void initState() {
+    super.initState();
+    _profile = widget.clinicRepository.getClinicProfile();
+  }
+
+  @override
+  void didUpdateWidget(covariant HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.clinicRepository != widget.clinicRepository) {
+      _profile = widget.clinicRepository.getClinicProfile();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<ClinicProfile>(
+      future: _profile,
+      builder: (context, snapshot) {
+        final ClinicProfile profile =
+            snapshot.data ??
+            const ClinicProfile(
+              nameAr: 'عيادة د. مصطفى',
+              nameEn: 'Dr Mustafa Dental Clinic',
+              specialtyAr: 'طب الأسنان',
+              specialtyEn: 'Dental care',
+              taglineAr: '',
+              taglineEn: '',
+            );
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final double maxWidth = constraints.maxWidth >= 760 ? 720 : 600;
+            return Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxWidth),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 28),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _Greeting(
+                        language: widget.language,
+                        displayName: widget.auth.currentUser?.displayName,
+                      ),
+                      const SizedBox(height: 18),
+                      _DoctorHero(
+                        profile: profile,
+                        language: widget.language,
+                        onBook: widget.onBookAppointment,
+                      ),
+                      const SizedBox(height: 28),
+                      _SectionHeader(
+                        title: isArabic ? 'خدمات العيادة' : 'Clinic services',
+                        actionLabel: isArabic ? 'عرض الكل' : 'View all',
+                        onPressed: widget.onViewServices,
+                      ),
+                      const SizedBox(height: 12),
+                      StreamBuilder<List<ClinicService>>(
+                        stream: widget.clinicRepository.watchActiveServices(),
+                        builder: (context, servicesSnapshot) {
+                          if (servicesSnapshot.hasError) {
+                            return _InlineMessage(
+                              message: isArabic
+                                  ? 'تعذّر تحميل الخدمات الآن.'
+                                  : 'Services could not be loaded right now.',
+                            );
+                          }
+                          if (servicesSnapshot.connectionState ==
+                                  ConnectionState.waiting &&
+                              !servicesSnapshot.hasData) {
+                            return const _ServiceLoadingRow();
+                          }
+                          final services = servicesSnapshot.data ?? const [];
+                          if (services.isEmpty) {
+                            return _InlineMessage(
+                              message: isArabic
+                                  ? 'ستظهر الخدمات بعد إعدادها للعيادة.'
+                                  : 'Services will appear after the clinic adds them.',
+                            );
+                          }
+                          return _ServicePreview(
+                            services: services.take(3).toList(),
+                            language: widget.language,
+                            onTap: widget.onViewServices,
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 24),
+                      _AppointmentHint(
+                        language: widget.language,
+                        signedIn: widget.auth.isSignedIn,
+                        onBook: widget.onBookAppointment,
+                      ),
+                      if (snapshot.hasError) ...[
+                        const SizedBox(height: 12),
+                        _InlineMessage(
+                          message: isArabic
+                              ? 'معلومات العيادة مؤقتاً غير متاحة.'
+                              : 'Clinic details are temporarily unavailable.',
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _Greeting extends StatelessWidget {
+  const _Greeting({required this.language, required this.displayName});
+
+  final AppLanguage language;
+  final String? displayName;
+
+  @override
+  Widget build(BuildContext context) {
+    final String greeting = language.choose('مرحباً', 'Welcome');
+    final String? name = displayName?.trim();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          name == null || name.isEmpty ? greeting : '$greeting، $name',
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            color: AppColors.muted,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          language.choose(
+            'رعاية أسنانك تبدأ من هنا',
+            'Care for your smile starts here',
+          ),
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            color: AppColors.navy,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DoctorHero extends StatelessWidget {
+  const _DoctorHero({
+    required this.profile,
+    required this.language,
+    required this.onBook,
+  });
+
+  final ClinicProfile profile;
+  final AppLanguage language;
+  final VoidCallback onBook;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.navy,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: FractionallySizedBox(
+                widthFactor: 0.53,
+                heightFactor: 1,
+                child: Image.asset(
+                  'assets/images/doctor_mustafa.png',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                  errorBuilder: (context, error, stackTrace) =>
+                      const ColoredBox(color: AppColors.navyDeep),
+                ),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [
+                    AppColors.navy,
+                    AppColors.navy.withValues(alpha: 0.94),
+                    AppColors.navy.withValues(alpha: 0.12),
+                  ],
+                  stops: const [0, 0.49, 1],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 210),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Text(
+                    profile.name(language.isArabic),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: AppColors.white,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    profile.specialty(language.isArabic),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppColors.white.withValues(alpha: 0.86),
+                    ),
+                  ),
+                  if (profile.tagline(language.isArabic).isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 245),
+                      child: Text(
+                        profile.tagline(language.isArabic),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.white.withValues(alpha: 0.8),
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: onBook,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.turquoise,
+                      foregroundColor: AppColors.navy,
+                      minimumSize: const Size(0, 48),
+                    ),
+                    icon: const Icon(Icons.calendar_month_outlined),
+                    label: Text(
+                      language.choose('اطلب موعداً', 'Request an appointment'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({
+    required this.title,
+    required this.actionLabel,
+    required this.onPressed,
+  });
+
+  final String title;
+  final String actionLabel;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: AppColors.navy,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        TextButton(onPressed: onPressed, child: Text(actionLabel)),
+      ],
+    );
+  }
+}
+
+class _ServicePreview extends StatelessWidget {
+  const _ServicePreview({
+    required this.services,
+    required this.language,
+    required this.onTap,
+  });
+
+  final List<ClinicService> services;
+  final AppLanguage language;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      children: [
+        for (final service in services)
+          ActionChip(
+            onPressed: onTap,
+            avatar: const Icon(Icons.medical_services_outlined, size: 18),
+            label: Text(service.name(language.isArabic)),
+            backgroundColor: AppColors.white,
+            side: const BorderSide(color: AppColors.line),
+          ),
+      ],
+    );
+  }
+}
+
+class _ServiceLoadingRow extends StatelessWidget {
+  const _ServiceLoadingRow();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: SizedBox(
+        width: 24,
+        height: 24,
+        child: CircularProgressIndicator(strokeWidth: 2),
+      ),
+    );
+  }
+}
+
+class _InlineMessage extends StatelessWidget {
+  const _InlineMessage({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      message,
+      style: Theme.of(
+        context,
+      ).textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+    );
+  }
+}
+
+class _AppointmentHint extends StatelessWidget {
+  const _AppointmentHint({
+    required this.language,
+    required this.signedIn,
+    required this.onBook,
+  });
+
+  final AppLanguage language;
+  final bool signedIn;
+  final VoidCallback onBook;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.event_available_outlined,
+            color: AppColors.turquoiseDark,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              signedIn
+                  ? language.choose(
+                      'تابع طلبات مواعيدك',
+                      'Track your appointment requests',
+                    )
+                  : language.choose(
+                      'سجّل الدخول لطلب موعد ومتابعته',
+                      'Sign in to request and track an appointment',
+                    ),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: AppColors.navy,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          IconButton(
+            onPressed: onBook,
+            tooltip: language.choose('المواعيد', 'Appointments'),
+            icon: const Icon(Icons.arrow_forward_rounded),
+          ),
+        ],
+      ),
+    );
+  }
+}

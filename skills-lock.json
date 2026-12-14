@@ -1,0 +1,105 @@
+{
+  "skills": {
+    "code-review": {
+      "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "computedHash": "0754aabfc90c431bd4c6136283c4f950deaec881673747d2e4ea01c5d6081e39",
+      "skillPath": "skills/engineering/code-review/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "firebase-auth-basics": {
+      "commit": "2b37ae267308d9d608b61ee04de775442c6e6560",
+      "computedHash": "0ec2e13f1492b5552c5db962c67f1b0d9b2c8f1c424d71ffa726ee26c751b683",
+      "skillPath": "skills/firebase-auth-basics/SKILL.md",
+      "source": "firebase/agent-skills",
+      "sourceType": "github"
+    },
+    "firebase-firestore": {
+      "commit": "2b37ae267308d9d608b61ee04de775442c6e6560",
+      "computedHash": "930ab200c65154e594cd276aa6b76bc03b0d59473f9b2e96790fa8d1dedad998",
+      "skillPath": "skills/firebase-firestore/SKILL.md",
+      "source": "firebase/agent-skills",
+      "sourceType": "github"
+    },
+    "firebase-security-rules-auditor": {
+      "commit": "2b37ae267308d9d608b61ee04de775442c6e6560",
+      "computedHash": "07b3a397775d2c2779b649d137d5a3c03373b141b4d2f3cbc9e4be75249915e1",
+      "skillPath": "skills/firebase-security-rules-auditor/SKILL.md",
+      "source": "firebase/agent-skills",
+      "sourceType": "github"
+    },
+    "firestore-rules-creation": {
+      "commit": "2b37ae267308d9d608b61ee04de775442c6e6560",
+      "computedHash": "5b6d63d084b12516e84059620db56e1ccc0757c942e088927cc230fbe462d35c",
+      "skillPath": "skills/firestore-rules-creation/SKILL.md",
+      "source": "firebase/agent-skills",
+      "sourceType": "github"
+    },
+    "flutter-add-widget-test": {
+      "commit": "ff6d472ee66dbed566c4500edee460c94fde0a02",
+      "computedHash": "5cfab5fd20d6b84e28e9b9cc278ac0c3fb2c89a7e850f2b900749b14cb367bbf",
+      "skillPath": "skills/flutter-add-widget-test/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    },
+    "flutter-apply-architecture-best-practices": {
+      "commit": "ff6d472ee66dbed566c4500edee460c94fde0a02",
+      "computedHash": "a41b999109cc3c2dc79ddbc05b5fd5f39ed08d5c6c17dab728a6b926d3a504de",
+      "skillPath": "skills/flutter-apply-architecture-best-practices/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    },
+    "flutter-build-release": {
+      "commit": "a696db8a7768d37c47a3f7d63d8dbf083ddc8b47",
+      "computedHash": "7aeb8965b61af01491157b22295b88efbccd5a2fc12bab23b942f2fd12e0ef3a",
+      "installMode": "copy",
+      "skillPath": "skills/flutter-build-release/SKILL.md",
+      "source": "thienqo/flutter-skills",
+      "sourceType": "github"
+    },
+    "flutter-build-responsive-layout": {
+      "commit": "ff6d472ee66dbed566c4500edee460c94fde0a02",
+      "computedHash": "bdb7ab7ca812ee719237a718376a5f2e15b659201ff66818f1012c5d13751487",
+      "skillPath": "skills/flutter-build-responsive-layout/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    },
+    "flutter-ci-cd": {
+      "commit": "a696db8a7768d37c47a3f7d63d8dbf083ddc8b47",
+      "computedHash": "319b03fbd0b867a83be2af91b5d7f047c2f981102112df8f33c051c9a6468fab",
+      "installMode": "copy",
+      "skillPath": "skills/flutter-ci-cd/SKILL.md",
+      "source": "thienqo/flutter-skills",
+      "sourceType": "github"
+    },
+    "flutter-ui-design": {
+      "commit": "a696db8a7768d37c47a3f7d63d8dbf083ddc8b47",
+      "computedHash": "7d51a291f9fcdb4d52f25b633f36223308606ba5c838df1dbbff6c0bf4eb555e",
+      "skillPath": "skills/flutter-ui-design/SKILL.md",
+      "source": "thienqo/flutter-skills",
+      "sourceType": "github"
+    },
+    "icon-generator": {
+      "commit": "1ae6249313329e84e331d6baa8ac87429e8648e2",
+      "computedHash": "4782eb5e28217b59b362839c5c0a490af9e001b904d66cc777e80538d785623b",
+      "skillPath": "SKILL.md",
+      "source": "anhao/icon-generator-skill",
+      "sourceType": "github"
+    },
+    "play-policy-insights": {
+      "commit": "be1f7881aa19e20341208930ef7527eaca102d83",
+      "computedHash": "4c86f15e9147f2227073d0bea8098432a7c0973f3428675d43bfc8c321f44e3e",
+      "skillPath": "play/play-policy-insights/SKILL.md",
+      "source": "android/skills",
+      "sourceType": "github"
+    },
+    "tdd": {
+      "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "computedHash": "bffd3030bb0bf970d839dbff3e643492a45932d2a33e61edc8f193f4f69159a1",
+      "skillPath": "skills/engineering/tdd/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
