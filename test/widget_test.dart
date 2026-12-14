@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:dr_mustafa/app.dart';
 import 'package:dr_mustafa/data/auth_controller.dart';
 import 'package:dr_mustafa/data/demo_clinic_repository.dart';
@@ -27,7 +28,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('متابعة كمراجع'), findsOneWidget);
     expect(find.textContaining('Demo'), findsNothing);
-    await tester.binding.handlePopRoute();
+    Navigator.of(tester.element(find.text('اختر طريقة المتابعة'))).pop();
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('EN'));
