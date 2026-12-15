@@ -42,10 +42,11 @@ void main() {
 
     await tester.tap(find.text('Services'));
     await tester.pumpAndSettle();
+    expect(find.byType(DentalArchArtwork), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Smile design'), 400);
+    expect(find.text('Smile design'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Orthodontic consultation'), 400);
     expect(find.text('Orthodontic consultation'), findsOneWidget);
-    expect(find.text('Smile design'), findsOneWidget);
-    expect(find.byType(DentalArchArtwork), findsOneWidget);
     expect(find.byType(DentalServiceIcon), findsWidgets);
 
     await tester.tap(find.text('Clinic'));
