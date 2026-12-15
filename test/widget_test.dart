@@ -43,11 +43,11 @@ void main() {
     await tester.tap(find.text('Services'));
     await tester.pumpAndSettle();
     expect(find.byType(DentalArchArtwork), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Smile design'), 400);
-    expect(find.text('Smile design'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Orthodontic consultation'), 400);
-    expect(find.text('Orthodontic consultation'), findsOneWidget);
+    expect(find.text('Check-ups and prevention'), findsOneWidget);
     expect(find.byType(DentalServiceIcon), findsWidgets);
+    final catalog = await repository.watchActiveServices().first;
+    expect(catalog, hasLength(10));
+    expect(catalog.any((service) => service.id == 'orthodontics'), isTrue);
 
     await tester.tap(find.text('Clinic'));
     await tester.pumpAndSettle();
