@@ -196,7 +196,11 @@ class _DoctorHero extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.navy,
+        gradient: const LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: [AppColors.navy, AppColors.navyDeep],
+        ),
         borderRadius: BorderRadius.circular(24),
       ),
       clipBehavior: Clip.antiAlias,
@@ -343,7 +347,11 @@ class _ServicePreview extends StatelessWidget {
         for (final service in services)
           ActionChip(
             onPressed: onTap,
-            avatar: const DentalToothMark(size: 20),
+            avatar: DentalServiceIcon(
+              artworkKey: service.artworkKey,
+              label: service.name(language.isArabic),
+              size: 22,
+            ),
             label: Text(service.name(language.isArabic)),
             backgroundColor: AppColors.white,
             side: const BorderSide(color: AppColors.line),

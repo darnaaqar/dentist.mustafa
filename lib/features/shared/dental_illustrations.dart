@@ -54,6 +54,44 @@ class DentalArchArtwork extends StatelessWidget {
   }
 }
 
+class DentalServiceIcon extends StatelessWidget {
+  const DentalServiceIcon({
+    super.key,
+    required this.artworkKey,
+    required this.label,
+    this.size = 34,
+    this.color = AppColors.turquoiseDark,
+  });
+
+  final String artworkKey;
+  final String label;
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    if (artworkKey == 'gum_care') {
+      return Semantics(
+        label: label,
+        child: ExcludeSemantics(
+          child: DentalArchArtwork(
+            width: size * 1.3,
+            height: size,
+            color: color,
+          ),
+        ),
+      );
+    }
+    return Semantics(
+      label: label,
+      child: CustomPaint(
+        size: Size.square(size),
+        painter: _DentalServicePainter(artworkKey, color),
+      ),
+    );
+  }
+}
+
 class _ToothPainter extends CustomPainter {
   const _ToothPainter(this.color);
 
@@ -106,6 +144,130 @@ class _ToothPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _ToothPainter oldDelegate) =>
       oldDelegate.color != color;
+}
+
+class _DentalServicePainter extends CustomPainter {
+  const _DentalServicePainter(this.artworkKey, this.color);
+
+  final String artworkKey;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    _ToothPainter(color).paint(canvas, size);
+    final scale = size.width / 100;
+    canvas.save();
+    canvas.scale(scale, scale);
+    final line = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final fill = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    switch (artworkKey) {
+      case 'consultation':
+        canvas.drawCircle(const Offset(70, 30), 11, line);
+        canvas.drawLine(const Offset(78, 38), const Offset(88, 48), line);
+        break;
+      case 'cleaning':
+        _drawSparkle(canvas, const Offset(22, 25), 7, color);
+        _drawSparkle(canvas, const Offset(81, 24), 6, color);
+        canvas.drawCircle(const Offset(77, 57), 3, fill);
+        break;
+      case 'cosmetic':
+      case 'whitening':
+        _drawSparkle(canvas, const Offset(20, 29), 8, color);
+        _drawSparkle(canvas, const Offset(80, 34), 6, color);
+        _drawSparkle(canvas, const Offset(74, 70), 4, color);
+        break;
+      case 'filling':
+        canvas.drawCircle(
+          const Offset(61, 51),
+          6,
+          Paint()
+            ..color = AppColors.turquoise
+            ..style = PaintingStyle.fill,
+        );
+        canvas.drawCircle(const Offset(61, 51), 6, line);
+        break;
+      case 'root_canal':
+        canvas.drawLine(const Offset(50, 34), const Offset(50, 70), line);
+        canvas.drawLine(const Offset(50, 57), const Offset(42, 67), line);
+        canvas.drawLine(const Offset(50, 57), const Offset(58, 67), line);
+        break;
+      case 'crowns_bridges':
+        final crown = Path()
+          ..moveTo(32, 20)
+          ..lineTo(38, 9)
+          ..lineTo(45, 18)
+          ..lineTo(50, 7)
+          ..lineTo(56, 18)
+          ..lineTo(63, 9)
+          ..lineTo(69, 20);
+        canvas.drawPath(crown, line);
+        canvas.drawLine(const Offset(32, 20), const Offset(69, 20), line);
+        break;
+      case 'extraction':
+        canvas.drawLine(const Offset(38, 23), const Offset(49, 44), line);
+        canvas.drawLine(const Offset(62, 23), const Offset(51, 44), line);
+        canvas.drawArc(Rect.fromLTWH(33, 15, 15, 17), 3.4, 2.7, false, line);
+        canvas.drawArc(Rect.fromLTWH(52, 15, 15, 17), 3.4, 2.7, false, line);
+        break;
+      case 'orthodontics':
+        canvas.drawLine(const Offset(29, 47), const Offset(71, 47), line);
+        for (final x in const [36.0, 47.0, 58.0, 69.0]) {
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              Rect.fromCenter(center: Offset(x, 47), width: 7, height: 9),
+              const Radius.circular(2),
+            ),
+            fill,
+          );
+        }
+        break;
+      default:
+        _drawSparkle(canvas, const Offset(79, 25), 6, color);
+        break;
+    }
+
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _DentalServicePainter oldDelegate) =>
+      oldDelegate.artworkKey != artworkKey || oldDelegate.color != color;
+}
+
+void _drawSparkle(Canvas canvas, Offset center, double radius, Color color) {
+  final paint = Paint()
+    ..color = color
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 2.4
+    ..strokeCap = StrokeCap.round;
+  canvas.drawLine(
+    Offset(center.dx, center.dy - radius),
+    Offset(center.dx, center.dy + radius),
+    paint,
+  );
+  canvas.drawLine(
+    Offset(center.dx - radius, center.dy),
+    Offset(center.dx + radius, center.dy),
+    paint,
+  );
+  canvas.drawLine(
+    Offset(center.dx - radius * 0.55, center.dy - radius * 0.55),
+    Offset(center.dx + radius * 0.55, center.dy + radius * 0.55),
+    paint,
+  );
+  canvas.drawLine(
+    Offset(center.dx + radius * 0.55, center.dy - radius * 0.55),
+    Offset(center.dx - radius * 0.55, center.dy + radius * 0.55),
+    paint,
+  );
 }
 
 class _DentalArchPainter extends CustomPainter {

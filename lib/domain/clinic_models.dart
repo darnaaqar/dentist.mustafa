@@ -54,6 +54,10 @@ class ClinicService {
     this.durationMinutes,
     this.priceLabelAr,
     this.priceLabelEn,
+    this.categoryId,
+    this.categoryNameAr,
+    this.categoryNameEn,
+    this.illustrationKey,
   });
 
   final String id;
@@ -65,10 +69,25 @@ class ClinicService {
   final int? durationMinutes;
   final String? priceLabelAr;
   final String? priceLabelEn;
+  final String? categoryId;
+  final String? categoryNameAr;
+  final String? categoryNameEn;
+  final String? illustrationKey;
 
   String name(bool isArabic) => isArabic ? nameAr : nameEn;
   String description(bool isArabic) => isArabic ? descriptionAr : descriptionEn;
   String? priceLabel(bool isArabic) => isArabic ? priceLabelAr : priceLabelEn;
+  String categoryName(bool isArabic) {
+    final localizedName = isArabic ? categoryNameAr : categoryNameEn;
+    if (localizedName?.trim().isNotEmpty == true) return localizedName!.trim();
+    return isArabic ? 'خدمات أخرى' : 'Other services';
+  }
+
+  String get groupId =>
+      categoryId?.trim().isNotEmpty == true ? categoryId!.trim() : 'other';
+
+  String get artworkKey =>
+      illustrationKey?.trim().isNotEmpty == true ? illustrationKey!.trim() : id;
 
   factory ClinicService.fromMap(String id, Map<String, dynamic> data) {
     return ClinicService(
@@ -81,6 +100,10 @@ class ClinicService {
       durationMinutes: data['durationMinutes'] as int?,
       priceLabelAr: data['priceLabelAr'] as String?,
       priceLabelEn: data['priceLabelEn'] as String?,
+      categoryId: data['categoryId'] as String?,
+      categoryNameAr: data['categoryNameAr'] as String?,
+      categoryNameEn: data['categoryNameEn'] as String?,
+      illustrationKey: data['illustrationKey'] as String?,
     );
   }
 }

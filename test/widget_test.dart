@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:dr_mustafa/app.dart';
 import 'package:dr_mustafa/data/auth_controller.dart';
 import 'package:dr_mustafa/data/demo_clinic_repository.dart';
+import 'package:dr_mustafa/features/shared/dental_illustrations.dart';
 
 void main() {
   testWidgets('clinic app hides build-mode labels and switches languages', (
@@ -43,6 +44,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Orthodontic consultation'), 400);
     expect(find.text('Orthodontic consultation'), findsOneWidget);
+    expect(find.text('Smile design'), findsOneWidget);
+    expect(find.byType(DentalArchArtwork), findsOneWidget);
+    expect(find.byType(DentalServiceIcon), findsWidgets);
 
     await tester.tap(find.text('Clinic'));
     await tester.pumpAndSettle();

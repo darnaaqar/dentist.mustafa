@@ -161,11 +161,11 @@ class _ClinicShellState extends State<ClinicShell> {
                             destinations: _railDestinations,
                           ),
                           const VerticalDivider(width: 1),
-                          Expanded(child: pages[_selectedIndex]),
+                          Expanded(child: _transitionPage(pages)),
                         ],
                       );
                     }
-                    return pages[_selectedIndex];
+                    return _transitionPage(pages);
                   },
                 ),
               ),
@@ -186,6 +186,28 @@ class _ClinicShellState extends State<ClinicShell> {
           ),
         );
       },
+    );
+  }
+
+  Widget _transitionPage(List<Widget> pages) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 240),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.025),
+            end: Offset.zero,
+          ).animate(animation),
+          child: child,
+        ),
+      ),
+      child: KeyedSubtree(
+        key: ValueKey<int>(_selectedIndex),
+        child: pages[_selectedIndex],
+      ),
     );
   }
 

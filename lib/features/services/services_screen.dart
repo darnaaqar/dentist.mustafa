@@ -54,21 +54,24 @@ class ServicesScreen extends StatelessWidget {
                     : 'The clinic will add its services here.',
               );
             }
-            return ListView.separated(
+            final groups = _groupServices(services);
+            return ListView(
               padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
-              itemCount: services.length + 1,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  return _ServicesHeader(language: language);
-                }
-                final service = services[index - 1];
-                return _ServiceTile(
-                  service: service,
-                  language: language,
-                  onBook: onBookAppointment,
-                );
-              },
+              children: [
+                _ServicesHeader(language: language),
+                for (final group in groups) ...[
+                  _CategoryHeading(group: group, language: language),
+                  for (final service in group.services)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: _ServiceTile(
+                        service: service,
+                        language: language,
+                        onBook: onBookAppointment,
+                      ),
+                    ),
+                ],
+              ],
             );
           },
         ),
@@ -89,7 +92,11 @@ class _ServicesHeader extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsetsDirectional.fromSTEB(18, 18, 12, 14),
       decoration: BoxDecoration(
-        color: AppColors.navy,
+        gradient: const LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: [AppColors.navy, AppColors.navyDeep],
+        ),
         borderRadius: BorderRadius.circular(22),
       ),
       child: Row(
@@ -168,7 +175,11 @@ class _ServiceTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
               ),
               alignment: Alignment.center,
-              child: const DentalToothMark(size: 31),
+              child: DentalServiceIcon(
+                artworkKey: service.artworkKey,
+                label: service.name(isArabic),
+                size: 34,
+              ),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -224,6 +235,69 @@ class _ServiceTile extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ServiceGroup {
+  const _ServiceGroup({required this.services});
+
+  final List<ClinicService> services;
+}
+
+List<_ServiceGroup> _groupServices(List<ClinicService> services) {
+  final sorted = [...services]
+    ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+  final groups = <String, _ServiceGroup>{};
+  for (final service in sorted) {
+    final id = service.groupId;
+    final group = groups.putIfAbsent(
+      id,
+      () => _ServiceGroup(services: <ClinicService>[]),
+    );
+    group.services.add(service);
+  }
+  return groups.values.toList();
+}
+
+class _CategoryHeading extends StatelessWidget {
+  const _CategoryHeading({required this.group, required this.language});
+
+  final _ServiceGroup group;
+  final AppLanguage language;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = group.services.first.categoryName(language.isArabic);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(2, 14, 2, 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: AppColors.navy,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppColors.turquoiseWash,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              '${group.services.length}',
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: AppColors.navy,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
