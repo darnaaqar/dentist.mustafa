@@ -10,6 +10,10 @@ import 'data/firestore_clinic_repository.dart';
 import 'firebase_options.dart';
 
 const bool _demoMode = bool.fromEnvironment('DEMO_MODE', defaultValue: true);
+const bool _firebaseReadOnly = bool.fromEnvironment(
+  'FIREBASE_READ_ONLY',
+  defaultValue: false,
+);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,11 +23,14 @@ Future<void> main() async {
     clinicRepository = DemoClinicRepository();
   } else {
     await Firebase.initializeApp(options: FirebaseBuildOptions.android);
-    clinicRepository = FirestoreClinicRepository(FirebaseFirestore.instance);
+    clinicRepository = FirestoreClinicRepository(
+      FirebaseFirestore.instance,
+      isReadOnly: _firebaseReadOnly,
+    );
   }
 
   final auth = AuthController(
-    demoMode: _demoMode,
+    demoMode: _demoMode || _firebaseReadOnly,
     clinicRepository: clinicRepository,
   );
 

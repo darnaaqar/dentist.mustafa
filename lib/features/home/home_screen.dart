@@ -80,7 +80,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       _DoctorHero(
                         profile: profile,
                         language: widget.language,
-                        onBook: widget.onBookAppointment,
+                        onBook: widget.clinicRepository.isReadOnly
+                            ? widget.onViewServices
+                            : widget.onBookAppointment,
+                        canRequestAppointment:
+                            !widget.clinicRepository.isReadOnly,
                       ),
                       const SizedBox(height: 28),
                       _SectionHeader(
@@ -123,7 +127,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       _AppointmentHint(
                         language: widget.language,
                         signedIn: widget.auth.isSignedIn,
-                        onBook: widget.onBookAppointment,
+                        readOnly: widget.clinicRepository.isReadOnly,
+                        onBook: widget.clinicRepository.isReadOnly
+                            ? widget.onViewServices
+                            : widget.onBookAppointment,
                       ),
                       if (snapshot.hasError) ...[
                         const SizedBox(height: 12),
@@ -186,14 +193,23 @@ class _DoctorHero extends StatelessWidget {
     required this.profile,
     required this.language,
     required this.onBook,
+    required this.canRequestAppointment,
   });
 
   final ClinicProfile profile;
   final AppLanguage language;
   final VoidCallback onBook;
+  final bool canRequestAppointment;
 
   @override
   Widget build(BuildContext context) {
+    final String? imageUrl = profile.doctorImageUrl?.trim();
+    final String? doctorName = profile.doctorName(language.isArabic);
+    final String? doctorTitle = profile.doctorTitle(language.isArabic);
+    final String? doctorAbout = profile.doctorAbout(language.isArabic);
+    final String tagline = doctorAbout?.isNotEmpty == true
+        ? doctorAbout!
+        : profile.tagline(language.isArabic);
     return Container(
       decoration: BoxDecoration(
         gradient: const LinearGradient(
@@ -212,13 +228,29 @@ class _DoctorHero extends StatelessWidget {
               child: FractionallySizedBox(
                 widthFactor: 0.53,
                 heightFactor: 1,
-                child: Image.asset(
-                  'assets/images/doctor_mustafa.png',
-                  fit: BoxFit.cover,
-                  alignment: Alignment.topCenter,
-                  errorBuilder: (context, error, stackTrace) =>
-                      const ColoredBox(color: AppColors.navyDeep),
-                ),
+                child: imageUrl?.isNotEmpty == true
+                    ? Image.network(
+                        imageUrl!,
+                        fit: BoxFit.cover,
+                        alignment: Alignment.topCenter,
+                        errorBuilder: (context, error, stackTrace) =>
+                            Image.asset(
+                              'assets/images/doctor_mustafa.png',
+                              fit: BoxFit.cover,
+                              alignment: Alignment.topCenter,
+                            ),
+                      )
+                    : Image.asset(
+                        'assets/images/doctor_mustafa.png',
+                        fit: BoxFit.cover,
+                        alignment: Alignment.topCenter,
+                        semanticLabel: language.choose(
+                          'صورة الطبيب',
+                          'Doctor portrait',
+                        ),
+                        errorBuilder: (context, error, stackTrace) =>
+                            const ColoredBox(color: AppColors.navyDeep),
+                      ),
               ),
             ),
           ),
@@ -247,7 +279,9 @@ class _DoctorHero extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Text(
-                    profile.name(language.isArabic),
+                    doctorName?.isNotEmpty == true
+                        ? doctorName!
+                        : profile.name(language.isArabic),
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: AppColors.white,
                       fontWeight: FontWeight.w800,
@@ -255,17 +289,19 @@ class _DoctorHero extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    profile.specialty(language.isArabic),
+                    doctorTitle?.isNotEmpty == true
+                        ? doctorTitle!
+                        : profile.specialty(language.isArabic),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: AppColors.white.withValues(alpha: 0.86),
                     ),
                   ),
-                  if (profile.tagline(language.isArabic).isNotEmpty) ...[
+                  if (tagline.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 245),
                       child: Text(
-                        profile.tagline(language.isArabic),
+                        tagline,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -282,9 +318,21 @@ class _DoctorHero extends StatelessWidget {
                       foregroundColor: AppColors.navy,
                       minimumSize: const Size(0, 48),
                     ),
-                    icon: const Icon(Icons.calendar_month_outlined),
+                    icon: Icon(
+                      canRequestAppointment
+                          ? Icons.calendar_month_outlined
+                          : Icons.medical_services_outlined,
+                    ),
                     label: Text(
-                      language.choose('اطلب موعداً', 'Request an appointment'),
+                      canRequestAppointment
+                          ? language.choose(
+                              'اطلب موعداً',
+                              'Request an appointment',
+                            )
+                          : language.choose(
+                              'استعرض الخدمات',
+                              'Explore services',
+                            ),
                     ),
                   ),
                 ],
@@ -397,11 +445,13 @@ class _AppointmentHint extends StatelessWidget {
   const _AppointmentHint({
     required this.language,
     required this.signedIn,
+    required this.readOnly,
     required this.onBook,
   });
 
   final AppLanguage language;
   final bool signedIn;
+  final bool readOnly;
   final VoidCallback onBook;
 
   @override
@@ -415,14 +465,21 @@ class _AppointmentHint extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.event_available_outlined,
+          Icon(
+            readOnly
+                ? Icons.medical_services_outlined
+                : Icons.event_available_outlined,
             color: AppColors.turquoiseDark,
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              signedIn
+              readOnly
+                  ? language.choose(
+                      'استكشف خدمات العيادة',
+                      'Explore clinic services',
+                    )
+                  : signedIn
                   ? language.choose(
                       'تابع طلبات مواعيدك',
                       'Track your appointment requests',

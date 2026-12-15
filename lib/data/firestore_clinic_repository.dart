@@ -4,11 +4,14 @@ import '../domain/clinic_models.dart';
 import 'clinic_repository.dart';
 
 class FirestoreClinicRepository implements ClinicRepository {
-  FirestoreClinicRepository(this._firestore);
+  FirestoreClinicRepository(this._firestore, {this.isReadOnly = false});
 
   static const clinicId = 'dr_mustafa';
 
   final FirebaseFirestore _firestore;
+
+  @override
+  final bool isReadOnly;
 
   DocumentReference<Map<String, dynamic>> get _clinic =>
       _firestore.collection('clinics').doc(clinicId);
@@ -69,6 +72,9 @@ class FirestoreClinicRepository implements ClinicRepository {
     required String email,
     required String displayName,
   }) async {
+    if (isReadOnly) {
+      throw StateError('Account changes are disabled in read-only mode.');
+    }
     await _firestore.collection('users').doc(uid).set({
       'email': email.trim().toLowerCase(),
       'displayName': displayName.trim(),
@@ -82,6 +88,9 @@ class FirestoreClinicRepository implements ClinicRepository {
     required String serviceId,
     required DateTime preferredStart,
   }) async {
+    if (isReadOnly) {
+      throw StateError('Appointment requests are disabled in read-only mode.');
+    }
     await _appointments.add({
       'patientUid': user.uid,
       'serviceId': serviceId,
@@ -96,6 +105,9 @@ class FirestoreClinicRepository implements ClinicRepository {
     required String appointmentId,
     required AppointmentStatus status,
   }) async {
+    if (isReadOnly) {
+      throw StateError('Appointment changes are disabled in read-only mode.');
+    }
     await _appointments.doc(appointmentId).update({
       'status': status.name,
       'updatedAt': FieldValue.serverTimestamp(),
@@ -104,6 +116,9 @@ class FirestoreClinicRepository implements ClinicRepository {
 
   @override
   Future<void> deleteUserData(String uid) async {
+    if (isReadOnly) {
+      throw StateError('Account changes are disabled in read-only mode.');
+    }
     final profileRef = _firestore.collection('users').doc(uid);
     while (true) {
       final page = await _appointments
@@ -123,6 +138,7 @@ class FirestoreClinicRepository implements ClinicRepository {
 
   @override
   Future<bool> isClinicAdmin(String uid) async {
+    if (isReadOnly) return false;
     final snapshot = await _clinic.collection('admins').doc(uid).get();
     return snapshot.data()?['enabled'] == true;
   }

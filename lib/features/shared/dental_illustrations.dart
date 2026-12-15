@@ -184,6 +184,52 @@ class _DentalServicePainter extends CustomPainter {
         _drawSparkle(canvas, const Offset(80, 34), 6, color);
         _drawSparkle(canvas, const Offset(74, 70), 4, color);
         break;
+      case 'digital_implants':
+        canvas.drawLine(const Offset(50, 61), const Offset(50, 88), line);
+        for (final y in const [68.0, 75.0, 82.0]) {
+          canvas.drawLine(Offset(45, y), Offset(55, y), line);
+        }
+        break;
+      case 'clear_aligners':
+        final aligner = Path()
+          ..moveTo(25, 28)
+          ..quadraticBezierTo(50, 18, 75, 28)
+          ..lineTo(71, 50)
+          ..quadraticBezierTo(50, 59, 29, 50)
+          ..close();
+        canvas.drawPath(
+          aligner,
+          Paint()
+            ..color = AppColors.turquoise.withValues(alpha: 0.28)
+            ..style = PaintingStyle.fill,
+        );
+        canvas.drawPath(aligner, line);
+        break;
+      case 'veneers':
+        final veneer = Path()
+          ..moveTo(36, 24)
+          ..quadraticBezierTo(50, 17, 64, 24)
+          ..lineTo(61, 51)
+          ..quadraticBezierTo(50, 58, 39, 51)
+          ..close();
+        canvas.drawPath(
+          veneer,
+          Paint()
+            ..color = AppColors.turquoise.withValues(alpha: 0.3)
+            ..style = PaintingStyle.fill,
+        );
+        canvas.drawPath(veneer, line);
+        break;
+      case 'cosmetic_fillings':
+        canvas.drawCircle(
+          const Offset(60, 51),
+          7,
+          Paint()
+            ..color = AppColors.turquoise
+            ..style = PaintingStyle.fill,
+        );
+        canvas.drawCircle(const Offset(60, 51), 7, line);
+        break;
       case 'filling':
         canvas.drawCircle(
           const Offset(61, 51),

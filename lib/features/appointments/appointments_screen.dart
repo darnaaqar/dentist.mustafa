@@ -28,6 +28,9 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.clinicRepository.isReadOnly) {
+      return _ReadOnlyAppointments(language: widget.language);
+    }
     final user = widget.auth.currentUser;
     if (user == null) {
       return _SignInPrompt(
@@ -184,6 +187,55 @@ class _SignInPrompt extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReadOnlyAppointments extends StatelessWidget {
+  const _ReadOnlyAppointments({required this.language});
+
+  final AppLanguage language;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.event_busy_outlined,
+                size: 42,
+                color: AppColors.turquoiseDark,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                language.choose(
+                  'عرض معلومات العيادة فقط',
+                  'Clinic information only',
+                ),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: AppColors.navy,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                language.choose(
+                  'طلب المواعيد غير متاح في وضع القراءة فقط.',
+                  'Appointment requests are disabled in read-only mode.',
+                ),
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.muted),
+              ),
+            ],
           ),
         ),
       ),

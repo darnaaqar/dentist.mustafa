@@ -1,6 +1,8 @@
 import '../domain/clinic_models.dart';
 
 abstract interface class ClinicRepository {
+  bool get isReadOnly;
+
   Future<ClinicProfile> getClinicProfile();
 
   Stream<List<ClinicService>> watchActiveServices();

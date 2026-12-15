@@ -71,6 +71,14 @@ test('clinic profile and active services are public; inactive services are hidde
   await assertFails(getDocs(collection(db, `${clinicPath}/appointments`)));
 });
 
+test('legacy root collections stay private in the new scoped app', async () => {
+  const db = testEnvironment.unauthenticatedContext().firestore();
+  await assertFails(getDocs(collection(db, 'Appointments')));
+  await assertFails(getDocs(collection(db, 'contact_messages')));
+  await assertFails(getDocs(collection(db, 'services')));
+  await assertFails(getDoc(doc(db, 'settings/clinic')));
+});
+
 test('patients can create a future pending request for themselves only', async () => {
   const db = testEnvironment.authenticatedContext('patient').firestore();
   await assertSucceeds(

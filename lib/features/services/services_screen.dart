@@ -68,6 +68,7 @@ class ServicesScreen extends StatelessWidget {
                         service: service,
                         language: language,
                         onBook: onBookAppointment,
+                        canBook: !clinicRepository.isReadOnly,
                       ),
                     ),
                 ],
@@ -146,15 +147,24 @@ class _ServiceTile extends StatelessWidget {
     required this.service,
     required this.language,
     required this.onBook,
+    required this.canBook,
   });
 
   final ClinicService service;
   final AppLanguage language;
   final VoidCallback onBook;
+  final bool canBook;
 
   @override
   Widget build(BuildContext context) {
     final bool isArabic = language.isArabic;
+    final imageUrl = service.imageUrl?.trim();
+    final benefits = service.benefits(isArabic);
+    final illustration = DentalServiceIcon(
+      artworkKey: service.artworkKey,
+      label: service.name(isArabic),
+      size: 34,
+    );
     return Card(
       color: AppColors.white,
       elevation: 0,
@@ -175,11 +185,19 @@ class _ServiceTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
               ),
               alignment: Alignment.center,
-              child: DentalServiceIcon(
-                artworkKey: service.artworkKey,
-                label: service.name(isArabic),
-                size: 34,
-              ),
+              child: imageUrl?.isNotEmpty == true
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.network(
+                        imageUrl!,
+                        width: 46,
+                        height: 46,
+                        fit: BoxFit.cover,
+                        semanticLabel: service.name(isArabic),
+                        errorBuilder: (_, _, _) => illustration,
+                      ),
+                    )
+                  : illustration,
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -200,6 +218,48 @@ class _ServiceTile extends StatelessWidget {
                       context,
                     ).textTheme.bodyMedium?.copyWith(color: AppColors.muted),
                   ),
+                  if (service.details(isArabic)?.trim().isNotEmpty == true) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      service.details(isArabic)!.trim(),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: AppColors.muted),
+                    ),
+                  ],
+                  if (benefits.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      language.choose('أبرز النقاط', 'Highlights'),
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: AppColors.navy,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        for (final benefit in benefits.take(4))
+                          Chip(
+                            avatar: const Icon(
+                              Icons.check_circle_outline,
+                              size: 15,
+                              color: AppColors.turquoiseDark,
+                            ),
+                            label: Text(benefit),
+                            labelStyle: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(color: AppColors.navy),
+                            backgroundColor: AppColors.surfaceTint,
+                            side: BorderSide.none,
+                            visualDensity: VisualDensity.compact,
+                          ),
+                      ],
+                    ),
+                  ],
                   if (service.durationMinutes != null ||
                       service.priceLabel(isArabic)?.isNotEmpty == true) ...[
                     const SizedBox(height: 8),
@@ -222,14 +282,16 @@ class _ServiceTile extends StatelessWidget {
                       ],
                     ),
                   ],
-                  const SizedBox(height: 8),
-                  TextButton.icon(
-                    onPressed: onBook,
-                    icon: const Icon(Icons.calendar_month_outlined, size: 18),
-                    label: Text(
-                      language.choose('اطلب موعداً', 'Request a time'),
+                  if (canBook) ...[
+                    const SizedBox(height: 8),
+                    TextButton.icon(
+                      onPressed: onBook,
+                      icon: const Icon(Icons.calendar_month_outlined, size: 18),
+                      label: Text(
+                        language.choose('اطلب موعداً', 'Request a time'),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),

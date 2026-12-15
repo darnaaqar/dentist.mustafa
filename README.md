@@ -21,6 +21,8 @@ The APK is located at `build/app/outputs/flutter-apk/app-release.apk`. This buil
 
 After the workflow runs on GitHub, open the repository's **Actions** tab, select the latest **Android Test APK** run, and download the `dr-mustafa-test-apk` artifact. Extract the ZIP on the Android phone and tap the APK to install; Android may ask you to allow installs from the browser or file manager used to open it. The artifact is retained for 90 days.
 
+To build an APK that reads the new clinic profile and service catalog from Firebase without allowing account or appointment writes, configure these GitHub Actions secrets from the registered Android `google-services.json`: `FIREBASE_API_KEY`, `FIREBASE_APP_ID`, `FIREBASE_MESSAGING_SENDER_ID`, and `FIREBASE_PROJECT_ID`. Then use **Actions → Android Test APK → Run workflow → firebase-read-only** and download `dr-mustafa-firebase-read-only-apk`. Do not add a service-account key; the APK uses only client configuration and Firestore Security Rules.
+
 ## Firebase-enabled development
 
 Firebase is initialized only when local sample mode is explicitly disabled. Keep the following file private and untracked (it is ignored by Git):
@@ -40,9 +42,9 @@ Supply it as compile-time options:
 flutter run --dart-define=DEMO_MODE=false --dart-define-from-file=firebase.local.json
 ```
 
-Firebase data is scoped to `clinics/dr_mustafa`; patient profile records are in `users/{uid}`. The app expects clinic profile fields (`nameAr`, `nameEn`, `specialtyAr`, `specialtyEn`, `taglineAr`, `taglineEn`, and optional `address`/`hours`), active services in `clinics/dr_mustafa/services`, and authorized staff records in `clinics/dr_mustafa/admins/{uid}`. Service docs support bilingual names/descriptions, category IDs and localized section names, an `illustrationKey`, sort order, and optional `durationMinutes` and bilingual `priceLabelAr`/`priceLabelEn`. Configure and test Firestore security rules before enabling real users. Local sample mode must remain the CI/default build mode.
+Firebase data is scoped to `clinics/dr_mustafa`; patient profile records are in `users/{uid}`. The clinic profile and six active services were migrated from the retired catalog. Old appointment and contact-message records were not copied. The app expects profile fields (`nameAr`, `nameEn`, `specialtyAr`, `specialtyEn`, `taglineAr`, `taglineEn`, localized address/hours, and optional doctor details), active services in `clinics/dr_mustafa/services`, and authorized staff records in `clinics/dr_mustafa/admins/{uid}`. Service docs support bilingual names/descriptions/details/benefits, category IDs and localized section names, an `illustrationKey`, optional image URL, duration, and bilingual price label. Local sample mode remains the CI/default build mode.
 
-Firebase options are client configuration, not authorization. `firestore.rules` is a default-deny-oriented rules prototype and `firestore.indexes.json` defines required query indexes; review and test rules in the Firebase Emulator before any deployment. Admin records must be provisioned through a trusted administrative channel. Do not deploy rules or write production clinic data as part of a demo build.
+Firebase options are client configuration, not authorization. `firestore.rules` and `firestore.indexes.json` were tested in the Emulator and deployed to the project. Legacy root collections are denied to clients; new reads/writes are scoped and ownership-checked. Admin records must be provisioned through a trusted administrative channel. Do not use the local sample build for Firebase writes.
 
 ## Checks
 

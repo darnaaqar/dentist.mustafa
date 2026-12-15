@@ -36,6 +36,30 @@ class ClinicScreen extends StatelessWidget {
               future: clinicRepository.getClinicProfile(),
               builder: (context, snapshot) {
                 final profile = snapshot.data;
+                final imageUrl = profile?.doctorImageUrl?.trim();
+                final doctorImage = imageUrl?.isNotEmpty == true
+                    ? Image.network(
+                        imageUrl!,
+                        width: 92,
+                        height: 112,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => Image.asset(
+                          'assets/images/doctor_mustafa.png',
+                          width: 92,
+                          height: 112,
+                          fit: BoxFit.cover,
+                        ),
+                      )
+                    : Image.asset(
+                        'assets/images/doctor_mustafa.png',
+                        width: 92,
+                        height: 112,
+                        fit: BoxFit.cover,
+                        semanticLabel: language.choose(
+                          'صورة الطبيب',
+                          'Doctor portrait',
+                        ),
+                      );
                 return Card(
                   color: AppColors.navy,
                   elevation: 0,
@@ -49,22 +73,7 @@ class ClinicScreen extends StatelessWidget {
                       children: [
                         ClipRRect(
                           borderRadius: BorderRadius.circular(18),
-                          child: Image.asset(
-                            'assets/images/doctor_mustafa.png',
-                            width: 92,
-                            height: 112,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => Container(
-                              width: 92,
-                              height: 112,
-                              color: AppColors.turquoise,
-                              child: const Icon(
-                                Icons.person,
-                                size: 48,
-                                color: AppColors.navy,
-                              ),
-                            ),
-                          ),
+                          child: doctorImage,
                         ),
                         const SizedBox(width: 18),
                         Expanded(
@@ -120,7 +129,9 @@ class ClinicScreen extends StatelessWidget {
                 MaterialPageRoute<void>(
                   builder: (_) => PrivacyScreen(
                     language: language,
-                    localOnlyMode: auth.demoMode,
+                    localOnlyMode:
+                        auth.demoMode && !clinicRepository.isReadOnly,
+                    connectedReadOnly: clinicRepository.isReadOnly,
                   ),
                 ),
               ),
@@ -135,6 +146,7 @@ class ClinicScreen extends StatelessWidget {
               builder: (context, _) => _AccountCard(
                 auth: auth,
                 language: language,
+                isReadOnly: clinicRepository.isReadOnly,
                 onSignIn: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => AuthScreen(auth: auth, language: language),
@@ -164,12 +176,14 @@ class _AccountCard extends StatelessWidget {
   const _AccountCard({
     required this.auth,
     required this.language,
+    required this.isReadOnly,
     required this.onSignIn,
     required this.onOpenDoctorDashboard,
   });
 
   final AuthController auth;
   final AppLanguage language;
+  final bool isReadOnly;
   final VoidCallback onSignIn;
   final VoidCallback onOpenDoctorDashboard;
 
@@ -200,16 +214,22 @@ class _AccountCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    isArabic
-                        ? 'سجّل الدخول لإدارة طلبات مواعيدك.'
-                        : 'Sign in to manage your appointment requests.',
+                    isReadOnly
+                        ? (isArabic
+                              ? 'يمكنك استعراض معلومات العيادة في وضع القراءة فقط.'
+                              : 'Clinic information is available in read-only mode.')
+                        : (isArabic
+                              ? 'سجّل الدخول لإدارة طلبات مواعيدك.'
+                              : 'Sign in to manage your appointment requests.'),
                   ),
-                  const SizedBox(height: 12),
-                  FilledButton.icon(
-                    onPressed: onSignIn,
-                    icon: const Icon(Icons.login),
-                    label: Text(isArabic ? 'تسجيل الدخول' : 'Sign in'),
-                  ),
+                  if (!isReadOnly) ...[
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: onSignIn,
+                      icon: const Icon(Icons.login),
+                      label: Text(isArabic ? 'تسجيل الدخول' : 'Sign in'),
+                    ),
+                  ],
                 ],
               )
             : Column(
@@ -384,8 +404,9 @@ class _ClinicInfo extends StatelessWidget {
             _InfoCard(
               icon: Icons.location_on_outlined,
               title: isArabic ? 'العنوان' : 'Location',
-              value: profile?.address?.trim().isNotEmpty == true
-                  ? profile!.address!.trim()
+              value:
+                  profile?.localizedAddress(isArabic)?.trim().isNotEmpty == true
+                  ? profile!.localizedAddress(isArabic)!.trim()
                   : (isArabic
                         ? 'سيُضاف عنوان العيادة قريباً.'
                         : 'Clinic address will be added soon.'),
@@ -393,8 +414,9 @@ class _ClinicInfo extends StatelessWidget {
             _InfoCard(
               icon: Icons.schedule_outlined,
               title: isArabic ? 'ساعات العمل' : 'Opening hours',
-              value: profile?.hours?.trim().isNotEmpty == true
-                  ? profile!.hours!.trim()
+              value:
+                  profile?.localizedHours(isArabic)?.trim().isNotEmpty == true
+                  ? profile!.localizedHours(isArabic)!.trim()
                   : (isArabic
                         ? 'تواصل مع العيادة لمعرفة المواعيد المتاحة.'
                         : 'Contact the clinic for available hours.'),

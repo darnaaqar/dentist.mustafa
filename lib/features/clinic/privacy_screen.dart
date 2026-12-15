@@ -8,10 +8,12 @@ class PrivacyScreen extends StatelessWidget {
     super.key,
     required this.language,
     required this.localOnlyMode,
+    this.connectedReadOnly = false,
   });
 
   final AppLanguage language;
   final bool localOnlyMode;
+  final bool connectedReadOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -65,9 +67,13 @@ class PrivacyScreen extends StatelessWidget {
                 body: language.choose(
                   localOnlyMode
                       ? 'في هذا الإصدار، تبقى طلبات المواعيد في ذاكرة التطبيق على جهازك ولا تُرسل إلى قاعدة بيانات العيادة.'
+                      : connectedReadOnly
+                      ? 'يقرأ هذا الإصدار معلومات العيادة والخدمات العامة من Firebase فقط، ولا ينشئ حسابات أو طلبات مواعيد.'
                       : 'يستخدم التطبيق بريدك الإلكتروني واسم العرض وبيانات طلب الموعد مثل الخدمة والوقت المفضّل وحالة الطلب. لا يطلب رقم الهاتف أو الموقع أو الصور الطبية.',
                   localOnlyMode
                       ? 'In this build, appointment requests stay in the app memory on your device and are not sent to the clinic database.'
+                      : connectedReadOnly
+                      ? 'This build reads public clinic and service information from Firebase only. It does not create accounts or appointment requests.'
                       : 'The app uses your email, display name, and appointment-request details such as service, preferred time, and request status. It does not ask for your phone number, location, or medical images.',
                 ),
               ),
@@ -77,9 +83,13 @@ class PrivacyScreen extends StatelessWidget {
                 body: language.choose(
                   localOnlyMode
                       ? 'تُستخدم البيانات لعرض مسار طلب الموعد أثناء استخدام التطبيق.'
+                      : connectedReadOnly
+                      ? 'تُستخدم المعلومات العامة لاستعراض خدمات العيادة ومعلوماتها.'
                       : 'تُستخدم هذه البيانات لتسجيل الدخول، إرسال طلب الموعد، وعرض طلباتك للعيادة.',
                   localOnlyMode
                       ? 'The sample information only previews the appointment-request flow in the app.'
+                      : connectedReadOnly
+                      ? 'Public information is used only to browse clinic details and services.'
                       : 'This information is used to sign in, submit appointment requests, and show your requests to the clinic.',
                 ),
               ),
@@ -92,9 +102,13 @@ class PrivacyScreen extends StatelessWidget {
                 body: language.choose(
                   localOnlyMode
                       ? 'تبقى البيانات في ذاكرة التطبيق وتُمسح عند إغلاقه.'
+                      : connectedReadOnly
+                      ? 'تُقرأ معلومات العيادة والخدمات من Cloud Firestore. لا يتضمن التطبيق أدوات إعلانات أو تحليلات.'
                       : 'تُعالج بيانات الحساب والمواعيد بواسطة Firebase Authentication وCloud Firestore. لا يتضمن التطبيق أدوات إعلانات أو تحليلات.',
                   localOnlyMode
                       ? 'Information stays in app memory and is cleared when the app closes.'
+                      : connectedReadOnly
+                      ? 'Clinic and service details are read from Cloud Firestore. The app does not include advertising or analytics tools.'
                       : 'Account and appointment data are processed by Firebase Authentication and Cloud Firestore. The app does not include advertising or analytics tools.',
                 ),
               ),
@@ -104,9 +118,13 @@ class PrivacyScreen extends StatelessWidget {
                 body: language.choose(
                   localOnlyMode
                       ? 'لا يُنشأ حساب عبر الإنترنت في هذا الإصدار. تُمسح طلبات المعاينة من الذاكرة عند إغلاق التطبيق.'
+                      : connectedReadOnly
+                      ? 'لا ينشئ هذا الإصدار حسابات عبر الإنترنت، لذلك لا يخزن بيانات حساب شخصية.'
                       : 'يمكنك حذف الحساب من صفحة العيادة والحساب. يحذف التطبيق ملف الحساب وطلبات المواعيد المرتبطة به ثم يحذف حساب تسجيل الدخول.',
                   localOnlyMode
                       ? 'This build does not create an online account. Appointment previews in memory are cleared when the app closes.'
+                      : connectedReadOnly
+                      ? 'This build does not create online accounts, so it does not store personal account information.'
                       : 'You can delete your account from the Clinic and Account page. The app deletes the account profile and its appointment requests, then deletes the sign-in account.',
                 ),
               ),

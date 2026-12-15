@@ -13,9 +13,9 @@ Read-only inventory of project `dr-mustafa-1f25a`, database `(default)` in `nam5
 | `Appointments` | 1 | Field names/types indicate patient name, phone, device ID, notes, service, date/time, status, email, and timestamps. Only field names/types were inspected; no appointment values or document IDs were read. |
 | `contact_messages` | 1 | Field names/types indicate name, phone, email, subject, message, preferred language, status, and timestamp. Only field names/types were inspected; no message values or document IDs were read. |
 
-## Live security rules
+## Security rules and migration status
 
-The current published Firestore rules are:
+The inventory found these published rules:
 
 ```firestore
 rules_version = '2';
@@ -28,12 +28,13 @@ service cloud.firestore {
 }
 ```
 
-This allows public reads and writes across all collections, including appointment/contact data. The current app's safer `firestore.rules` prototype has **not** been deployed. Do not connect patient writes or migrate existing data until a restrictive rules plan is tested and deployment compatibility with any old app/site is understood.
+These rules allowed public reads and writes across all collections, including appointment/contact data. After the owner confirmed the old app is retired and approved new scoped collections, the tested `firestore.rules` and `firestore.indexes.json` were deployed on 2026-12-15. Legacy root collections are now denied to clients; their documents were not deleted.
+
+The new `clinics/dr_mustafa` profile and six services were populated from the old `settings`, `doctors`, and `services` sources. Legacy appointment records, contact messages, and gallery photos were not copied. The clinic and service image URLs were copied from their existing catalog/profile records. The migration did not print or modify appointment/contact values.
 
 ## Suggested integration plan
 
-- Reuse existing `services`, `settings`, and `doctors` as read-only clinic catalog/profile sources after adapting their snake_case fields to the app model.
-- Use `gallery` only after confirming the displayed images are authorized for app use, especially `before_after` images.
-- Leave old `Appointments` and `contact_messages` untouched; do not import their personal data into the new app.
-- Store new authenticated accounts and appointments in `users/{uid}` and `clinics/dr_mustafa/appointments/{appointmentId}` under restrictive rules, after verifying the old app/site can tolerate those rules.
+- New clients use only the scoped `clinics/dr_mustafa` profile and services, plus `users/{uid}` and `clinics/dr_mustafa/appointments/{appointmentId}` for new account data. The published rules deny legacy root paths.
+- Keep old `Appointments` and `contact_messages` untouched; their personal data was not imported.
+- The `gallery` collection is not imported or displayed. Before adding it, confirm rights/consent for every image, especially `before_after` items.
 - The clinic-provided service list, wording/claims, prices/durations, support contact, and image permissions still need owner confirmation. Do not invent or seed them into production.

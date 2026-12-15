@@ -6,6 +6,9 @@ import 'clinic_repository.dart';
 class DemoClinicRepository implements ClinicRepository {
   DemoClinicRepository();
 
+  @override
+  bool get isReadOnly => false;
+
   final List<ClinicAppointment> _appointments = [];
   final StreamController<void> _changes = StreamController<void>.broadcast();
 

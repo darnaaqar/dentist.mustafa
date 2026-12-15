@@ -5,6 +5,15 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      dataSource:
+        description: APK data source
+        type: choice
+        options:
+          - local-sample
+          - firebase-read-only
+        default: local-sample
+        required: true
 
 permissions:
   contents: read
@@ -58,13 +67,34 @@ jobs:
       - name: Test
         run: flutter test
 
-      - name: Build Android Test APK
+      - name: Build local sample APK
+        if: github.event_name != 'workflow_dispatch' || inputs.dataSource != 'firebase-read-only'
         run: flutter build apk --release --dart-define=DEMO_MODE=true
+
+      - name: Build Firebase read-only APK
+        if: github.event_name == 'workflow_dispatch' && inputs.dataSource == 'firebase-read-only'
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+        run: |
+          test -n "$FIREBASE_API_KEY"
+          test -n "$FIREBASE_APP_ID"
+          test -n "$FIREBASE_MESSAGING_SENDER_ID"
+          test -n "$FIREBASE_PROJECT_ID"
+          flutter build apk --release \
+            --dart-define=DEMO_MODE=false \
+            --dart-define=FIREBASE_READ_ONLY=true \
+            --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY" \
+            --dart-define=FIREBASE_APP_ID="$FIREBASE_APP_ID" \
+            --dart-define=FIREBASE_MESSAGING_SENDER_ID="$FIREBASE_MESSAGING_SENDER_ID" \
+            --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID"
 
       - name: Upload Android Test APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: dr-mustafa-test-apk
+          name: ${{ inputs.dataSource == 'firebase-read-only' && 'dr-mustafa-firebase-read-only-apk' || 'dr-mustafa-test-apk' }}
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 90

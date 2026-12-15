@@ -9,7 +9,21 @@ class ClinicProfile {
     this.phone,
     this.whatsApp,
     this.address,
+    this.addressAr,
+    this.addressEn,
     this.hours,
+    this.hoursAr,
+    this.hoursEn,
+    this.doctorNameAr,
+    this.doctorNameEn,
+    this.doctorTitleAr,
+    this.doctorTitleEn,
+    this.doctorAboutAr,
+    this.doctorAboutEn,
+    this.doctorImageUrl,
+    this.doctorExperienceYears,
+    this.doctorQualificationsAr = const [],
+    this.doctorQualificationsEn = const [],
   });
 
   final String nameAr;
@@ -21,11 +35,53 @@ class ClinicProfile {
   final String? phone;
   final String? whatsApp;
   final String? address;
+  final String? addressAr;
+  final String? addressEn;
   final String? hours;
+  final String? hoursAr;
+  final String? hoursEn;
+  final String? doctorNameAr;
+  final String? doctorNameEn;
+  final String? doctorTitleAr;
+  final String? doctorTitleEn;
+  final String? doctorAboutAr;
+  final String? doctorAboutEn;
+  final String? doctorImageUrl;
+  final int? doctorExperienceYears;
+  final List<String> doctorQualificationsAr;
+  final List<String> doctorQualificationsEn;
 
   String name(bool isArabic) => isArabic ? nameAr : nameEn;
   String specialty(bool isArabic) => isArabic ? specialtyAr : specialtyEn;
   String tagline(bool isArabic) => isArabic ? taglineAr : taglineEn;
+  String? localizedAddress(bool isArabic) =>
+      (isArabic ? addressAr : addressEn) ?? address;
+  String? localizedHours(bool isArabic) =>
+      (isArabic ? hoursAr : hoursEn) ?? hours;
+  String? doctorName(bool isArabic) =>
+      (isArabic ? doctorNameAr : doctorNameEn)?.trim();
+  String? doctorTitle(bool isArabic) =>
+      (isArabic ? doctorTitleAr : doctorTitleEn)?.trim();
+  String? doctorAbout(bool isArabic) =>
+      (isArabic ? doctorAboutAr : doctorAboutEn)?.trim();
+
+  static List<String> _splitList(dynamic value) {
+    if (value is List) {
+      return value
+          .whereType<String>()
+          .map((entry) => entry.trim())
+          .where((entry) => entry.isNotEmpty)
+          .toList();
+    }
+    if (value is String) {
+      return value
+          .split('|')
+          .map((entry) => entry.trim())
+          .where((entry) => entry.isNotEmpty)
+          .toList();
+    }
+    return const [];
+  }
 
   factory ClinicProfile.fromMap(Map<String, dynamic> data) {
     return ClinicProfile(
@@ -38,7 +94,21 @@ class ClinicProfile {
       phone: data['phone'] as String?,
       whatsApp: data['whatsApp'] as String?,
       address: data['address'] as String?,
+      addressAr: data['addressAr'] as String?,
+      addressEn: data['addressEn'] as String?,
       hours: data['hours'] as String?,
+      hoursAr: data['hoursAr'] as String?,
+      hoursEn: data['hoursEn'] as String?,
+      doctorNameAr: data['doctorNameAr'] as String?,
+      doctorNameEn: data['doctorNameEn'] as String?,
+      doctorTitleAr: data['doctorTitleAr'] as String?,
+      doctorTitleEn: data['doctorTitleEn'] as String?,
+      doctorAboutAr: data['doctorAboutAr'] as String?,
+      doctorAboutEn: data['doctorAboutEn'] as String?,
+      doctorImageUrl: data['doctorImageUrl'] as String?,
+      doctorExperienceYears: data['doctorExperienceYears'] as int?,
+      doctorQualificationsAr: _splitList(data['doctorQualificationsAr']),
+      doctorQualificationsEn: _splitList(data['doctorQualificationsEn']),
     );
   }
 }
@@ -54,6 +124,11 @@ class ClinicService {
     this.durationMinutes,
     this.priceLabelAr,
     this.priceLabelEn,
+    this.detailsAr,
+    this.detailsEn,
+    this.benefitsAr = const [],
+    this.benefitsEn = const [],
+    this.imageUrl,
     this.categoryId,
     this.categoryNameAr,
     this.categoryNameEn,
@@ -69,6 +144,11 @@ class ClinicService {
   final int? durationMinutes;
   final String? priceLabelAr;
   final String? priceLabelEn;
+  final String? detailsAr;
+  final String? detailsEn;
+  final List<String> benefitsAr;
+  final List<String> benefitsEn;
+  final String? imageUrl;
   final String? categoryId;
   final String? categoryNameAr;
   final String? categoryNameEn;
@@ -76,6 +156,8 @@ class ClinicService {
 
   String name(bool isArabic) => isArabic ? nameAr : nameEn;
   String description(bool isArabic) => isArabic ? descriptionAr : descriptionEn;
+  String? details(bool isArabic) => isArabic ? detailsAr : detailsEn;
+  List<String> benefits(bool isArabic) => isArabic ? benefitsAr : benefitsEn;
   String? priceLabel(bool isArabic) => isArabic ? priceLabelAr : priceLabelEn;
   String categoryName(bool isArabic) {
     final localizedName = isArabic ? categoryNameAr : categoryNameEn;
@@ -100,6 +182,11 @@ class ClinicService {
       durationMinutes: data['durationMinutes'] as int?,
       priceLabelAr: data['priceLabelAr'] as String?,
       priceLabelEn: data['priceLabelEn'] as String?,
+      detailsAr: data['detailsAr'] as String?,
+      detailsEn: data['detailsEn'] as String?,
+      benefitsAr: ClinicProfile._splitList(data['benefitsAr']),
+      benefitsEn: ClinicProfile._splitList(data['benefitsEn']),
+      imageUrl: data['imageUrl'] as String?,
       categoryId: data['categoryId'] as String?,
       categoryNameAr: data['categoryNameAr'] as String?,
       categoryNameEn: data['categoryNameEn'] as String?,
