@@ -268,7 +268,9 @@ class _BookingFormState extends State<_BookingForm> {
 
   bool get isArabic => widget.language.isArabic;
 
-  static const List<int> _hours = [9, 11, 14, 16];
+  // Preferred request times within the clinic's stated 2–10 p.m. hours.
+  // These are not a guarantee of availability.
+  static const List<int> _hours = [14, 16, 18, 20];
 
   DateTime? get _preferredStart {
     final date = _date;

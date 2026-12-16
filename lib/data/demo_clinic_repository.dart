@@ -184,6 +184,8 @@ class DemoClinicRepository implements ClinicRepository {
       ClinicAppointment(
         id: DateTime.now().microsecondsSinceEpoch.toString(),
         patientUid: user.uid,
+        patientName: user.displayName,
+        patientEmail: user.email,
         serviceId: serviceId,
         preferredStart: preferredStart,
         status: AppointmentStatus.pending,
@@ -203,6 +205,8 @@ class DemoClinicRepository implements ClinicRepository {
     _appointments[index] = ClinicAppointment(
       id: current.id,
       patientUid: current.patientUid,
+      patientName: current.patientName,
+      patientEmail: current.patientEmail,
       serviceId: current.serviceId,
       preferredStart: current.preferredStart,
       status: status,

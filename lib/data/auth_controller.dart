@@ -25,6 +25,7 @@ class AuthController extends ChangeNotifier {
   ClinicUser? _demoUser;
   bool _isAdmin = false;
   bool _disposed = false;
+  int _authRevision = 0;
 
   bool get isSignedIn => demoMode ? _demoUser != null : _firebaseUser != null;
 
@@ -43,16 +44,20 @@ class AuthController extends ChangeNotifier {
   }
 
   Future<void> _handleFirebaseUser(User? user) async {
+    final revision = ++_authRevision;
     _firebaseUser = user;
     _isAdmin = false;
+    if (!_disposed) notifyListeners();
     if (user != null) {
       try {
-        _isAdmin = await _clinicRepository.isClinicAdmin(user.uid);
+        final isAdmin = await _clinicRepository.isClinicAdmin(user.uid);
+        if (_disposed || revision != _authRevision) return;
+        _isAdmin = isAdmin;
       } catch (error) {
         debugPrint('Unable to load clinic access: $error');
       }
     }
-    if (!_disposed) notifyListeners();
+    if (!_disposed && revision == _authRevision) notifyListeners();
   }
 
   Future<void> signIn({required String email, required String password}) async {

@@ -107,8 +107,17 @@ class FirestoreClinicRepository implements ClinicRepository {
     if (isReadOnly) {
       throw StateError('Appointment requests are disabled in read-only mode.');
     }
+    final profile = await _firestore.collection('users').doc(user.uid).get();
+    final profileData = profile.data();
+    if (profileData == null ||
+        profileData['displayName'] is! String ||
+        profileData['email'] is! String) {
+      throw StateError('Patient profile is unavailable.');
+    }
     await _appointments.add({
       'patientUid': user.uid,
+      'patientName': profileData['displayName'],
+      'patientEmail': profileData['email'],
       'serviceId': serviceId,
       'preferredStart': Timestamp.fromDate(preferredStart),
       'status': AppointmentStatus.pending.name,
@@ -167,6 +176,8 @@ class FirestoreClinicRepository implements ClinicRepository {
     return ClinicAppointment(
       id: id,
       patientUid: data['patientUid'] as String? ?? '',
+      patientName: data['patientName'] as String?,
+      patientEmail: data['patientEmail'] as String?,
       serviceId: data['serviceId'] as String? ?? '',
       preferredStart: preferredStart.toDate(),
       status: AppointmentStatus.values.firstWhere(

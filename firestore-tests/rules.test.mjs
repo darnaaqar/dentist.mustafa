@@ -161,6 +161,27 @@ test('patients can read and delete their own request, but not another patient re
   await assertFails(deleteDoc(doc(db, `${clinicPath}/appointments/private`)));
 });
 
+test('appointment contact matches the owner profile and is restricted to owner and clinic staff', async () => {
+  await testEnvironment.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), 'users/patient'), {
+      email: 'patient@example.com', displayName: 'Patient',
+    });
+  });
+  const patient = testEnvironment.authenticatedContext('patient').firestore();
+  const reference = doc(patient, `${clinicPath}/appointments/contact`);
+  const appointment = {
+    ...pendingAppointment(), patientName: 'Patient', patientEmail: 'patient@example.com',
+  };
+  await assertSucceeds(setDoc(reference, appointment));
+  await assertFails(setDoc(doc(patient, `${clinicPath}/appointments/spoofed`), {
+    ...appointment, patientEmail: 'other@example.com',
+  }));
+  const stranger = testEnvironment.authenticatedContext('stranger').firestore();
+  await assertFails(getDoc(doc(stranger, `${clinicPath}/appointments/contact`)));
+  const admin = testEnvironment.authenticatedContext('doctor').firestore();
+  await assertSucceeds(getDoc(doc(admin, `${clinicPath}/appointments/contact`)));
+});
+
 test('only an enabled clinic admin can update appointment status', async () => {
   await testEnvironment.withSecurityRulesDisabled(async (context) => {
     await setDoc(

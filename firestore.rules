@@ -57,9 +57,15 @@ service cloud.firestore {
               'patientUid', 'serviceId', 'preferredStart', 'status', 'createdAt'
             ])
             && request.resource.data.keys().hasOnly([
-              'patientUid', 'serviceId', 'preferredStart', 'status', 'createdAt'
+              'patientUid', 'serviceId', 'preferredStart', 'status', 'createdAt',
+              'patientName', 'patientEmail'
             ])
             && request.resource.data.patientUid == request.auth.uid
+            && ((!('patientName' in request.resource.data) && !('patientEmail' in request.resource.data))
+                || (request.resource.data.patientName is string
+                    && request.resource.data.patientEmail is string
+                    && request.resource.data.patientName == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.displayName
+                    && request.resource.data.patientEmail == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.email))
             && request.resource.data.serviceId is string
             && get(/databases/$(database)/documents/clinics/$(clinicId)/services/$(request.resource.data.serviceId)).data.active == true
             && request.resource.data.preferredStart is timestamp

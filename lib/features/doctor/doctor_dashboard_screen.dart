@@ -195,6 +195,37 @@ class _RequestCardState extends State<_RequestCard> {
                 ),
               ],
             ),
+            const SizedBox(height: 10),
+            Text(
+              widget.request.patientName ??
+                  (isArabic
+                      ? 'اسم المراجع غير متوفر'
+                      : 'Patient name unavailable'),
+              style: const TextStyle(
+                color: AppColors.navy,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (widget.request.patientEmail case final email?)
+              SelectableText(
+                email,
+                style: const TextStyle(color: AppColors.muted),
+              ),
+            StreamBuilder<List<ClinicService>>(
+              stream: widget.clinicRepository.watchActiveServices(),
+              builder: (context, snapshot) {
+                final matching = (snapshot.data ?? const <ClinicService>[])
+                    .where((service) => service.id == widget.request.serviceId);
+                return Text(
+                  matching.isNotEmpty
+                      ? matching.first.name(isArabic)
+                      : (isArabic
+                            ? 'الخدمة غير متوفرة'
+                            : 'Service unavailable'),
+                  style: const TextStyle(color: AppColors.muted),
+                );
+              },
+            ),
             if (_failed) ...[
               const SizedBox(height: 10),
               Text(

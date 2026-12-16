@@ -235,6 +235,8 @@ class ClinicAppointment {
     required this.serviceId,
     required this.preferredStart,
     required this.status,
+    this.patientName,
+    this.patientEmail,
   });
 
   final String id;
@@ -242,6 +244,8 @@ class ClinicAppointment {
   final String serviceId;
   final DateTime preferredStart;
   final AppointmentStatus status;
+  final String? patientName;
+  final String? patientEmail;
 }
 
 class ClinicUser {
