@@ -195,6 +195,37 @@ class ClinicService {
   }
 }
 
+class ClinicGalleryItem {
+  const ClinicGalleryItem({
+    required this.id,
+    required this.titleAr,
+    required this.titleEn,
+    required this.category,
+    required this.sortOrder,
+    required this.imageUrl,
+  });
+
+  final String id;
+  final String titleAr;
+  final String titleEn;
+  final String category;
+  final int sortOrder;
+  final String imageUrl;
+
+  String title(bool isArabic) => isArabic ? titleAr : titleEn;
+
+  factory ClinicGalleryItem.fromMap(String id, Map<String, dynamic> data) {
+    return ClinicGalleryItem(
+      id: id,
+      titleAr: data['titleAr'] as String? ?? '',
+      titleEn: data['titleEn'] as String? ?? '',
+      category: data['category'] as String? ?? 'clinic',
+      sortOrder: data['sortOrder'] as int? ?? 0,
+      imageUrl: data['imageUrl'] as String? ?? '',
+    );
+  }
+}
+
 enum AppointmentStatus { pending, confirmed, declined, cancelled, completed }
 
 class ClinicAppointment {

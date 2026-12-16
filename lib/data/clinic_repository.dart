@@ -7,6 +7,8 @@ abstract interface class ClinicRepository {
 
   Stream<List<ClinicService>> watchActiveServices();
 
+  Stream<List<ClinicGalleryItem>> watchGallery();
+
   Stream<List<ClinicAppointment>> watchAppointments(ClinicUser user);
 
   Future<void> createUserProfile({

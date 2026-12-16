@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/app_language.dart';
 import '../../core/app_theme.dart';
@@ -14,6 +15,35 @@ class PrivacyScreen extends StatelessWidget {
   final AppLanguage language;
   final bool localOnlyMode;
   final bool connectedReadOnly;
+
+  Future<void> _openPage(BuildContext context, String url) async {
+    final bool opened;
+    try {
+      opened = await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            language.choose('تعذر فتح الرابط', 'Could not open the link'),
+          ),
+        ),
+      );
+      return;
+    }
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            language.choose('تعذر فتح الرابط', 'Could not open the link'),
+          ),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -128,6 +158,26 @@ class PrivacyScreen extends StatelessWidget {
                       : 'You can delete your account from the Clinic and Account page. The app deletes the account profile and its appointment requests, then deletes the sign-in account.',
                 ),
               ),
+              OutlinedButton.icon(
+                onPressed: () => _openPage(
+                  context,
+                  'https://mustafa-alrifaie.bonto.page/privacy.html',
+                ),
+                icon: const Icon(Icons.open_in_new),
+                label: Text(
+                  language.choose('سياسة الخصوصية', 'Privacy policy'),
+                ),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => _openPage(
+                  context,
+                  'https://mustafa-alrifaie.bonto.page/delete-account.html',
+                ),
+                icon: const Icon(Icons.open_in_new),
+                label: Text(
+                  language.choose('طلب حذف الحساب', 'Request account deletion'),
+                ),
+              ),
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.all(16),
@@ -137,8 +187,8 @@ class PrivacyScreen extends StatelessWidget {
                 ),
                 child: Text(
                   language.choose(
-                    'لا تُدخل أعراضاً أو تشخيصاً أو معلومات طبية حساسة في طلب الموعد. يلزم إضافة بيانات التواصل ورابط سياسة الخصوصية وطلب الحذف الخارجي قبل النشر على Google Play.',
-                    'Do not enter symptoms, diagnoses, or sensitive medical information in an appointment request. Clinic contact details and public privacy-policy and external deletion-request links must be added before Google Play release.',
+                    'لا تُدخل أعراضاً أو تشخيصاً أو معلومات طبية حساسة في طلب الموعد.',
+                    'Do not enter symptoms, diagnoses, or sensitive medical information in an appointment request.',
                   ),
                   style: Theme.of(
                     context,

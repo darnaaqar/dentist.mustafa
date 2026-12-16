@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, beforeEach, test } from 'node:test';
 import {
@@ -15,6 +16,9 @@ import {
   setDoc,
   Timestamp,
   updateDoc,
+  orderBy,
+  query,
+  where,
 } from 'firebase/firestore';
 
 const projectId = 'demo-dr-mustafa-rules';
@@ -46,6 +50,20 @@ beforeEach(async () => {
       sortOrder: 2,
     });
     await setDoc(doc(db, `${clinicPath}/admins/doctor`), { enabled: true });
+    await setDoc(doc(db, `${clinicPath}/gallery/clinic-interior`), {
+      active: true,
+      imageApproved: true,
+      category: 'clinic',
+      sortOrder: 1,
+      titleEn: 'Clinic interior',
+    });
+    await setDoc(doc(db, `${clinicPath}/gallery/before-after`), {
+      active: true,
+      imageApproved: true,
+      category: 'before_after',
+      sortOrder: 2,
+      titleEn: 'Patient case photo',
+    });
   });
 });
 
@@ -77,6 +95,28 @@ test('legacy root collections stay private in the new scoped app', async () => {
   await assertFails(getDocs(collection(db, 'contact_messages')));
   await assertFails(getDocs(collection(db, 'services')));
   await assertFails(getDoc(doc(db, 'settings/clinic')));
+});
+
+test('only approved clinic-interior images are public', async () => {
+  const db = testEnvironment.unauthenticatedContext().firestore();
+  await assertSucceeds(
+    getDoc(doc(db, `${clinicPath}/gallery/clinic-interior`)),
+  );
+  await assertFails(
+    getDoc(doc(db, `${clinicPath}/gallery/before-after`)),
+  );
+  const approvedGallery = await assertSucceeds(
+    getDocs(
+      query(
+        collection(db, `${clinicPath}/gallery`),
+        where('active', '==', true),
+        where('imageApproved', '==', true),
+        where('category', '==', 'clinic'),
+        orderBy('sortOrder'),
+      ),
+    ),
+  );
+  assert.equal(approvedGallery.size, 1);
 });
 
 test('patients can create a future pending request for themselves only', async () => {

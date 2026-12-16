@@ -41,6 +41,13 @@ service cloud.firestore {
         allow create, update, delete: if clinicAdmin(clinicId);
       }
 
+      match /gallery/{galleryId} {
+        allow read: if resource.data.active == true
+            && resource.data.imageApproved == true
+            && resource.data.category == 'clinic';
+        allow create, update, delete: if clinicAdmin(clinicId);
+      }
+
       match /appointments/{appointmentId} {
         allow read: if clinicAdmin(clinicId)
             || (signedIn() && resource.data.patientUid == request.auth.uid);

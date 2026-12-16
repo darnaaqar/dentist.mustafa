@@ -190,8 +190,11 @@ class _ClinicShellState extends State<ClinicShell> {
   }
 
   Widget _transitionPage(List<Widget> pages) {
+    final bool reducedMotion = MediaQuery.disableAnimationsOf(context);
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 240),
+      duration: reducedMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 240),
       switchInCurve: Curves.easeOutCubic,
       switchOutCurve: Curves.easeInCubic,
       transitionBuilder: (child, animation) => FadeTransition(

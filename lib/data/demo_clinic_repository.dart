@@ -150,6 +150,10 @@ class DemoClinicRepository implements ClinicRepository {
       Stream<List<ClinicService>>.value(_services);
 
   @override
+  Stream<List<ClinicGalleryItem>> watchGallery() =>
+      Stream<List<ClinicGalleryItem>>.value(const []);
+
+  @override
   Stream<List<ClinicAppointment>> watchAppointments(ClinicUser user) async* {
     yield _visibleAppointments(user);
     yield* _changes.stream.map((_) => _visibleAppointments(user));

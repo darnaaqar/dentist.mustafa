@@ -6,6 +6,7 @@ import '../../data/auth_controller.dart';
 import '../../data/clinic_repository.dart';
 import '../../domain/clinic_models.dart';
 import '../auth/auth_screen.dart';
+import 'gallery_section.dart';
 import 'privacy_screen.dart';
 
 class ClinicScreen extends StatelessWidget {
@@ -123,6 +124,10 @@ class ClinicScreen extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             _ClinicInfo(repository: clinicRepository, language: language),
+            ClinicGallerySection(
+              repository: clinicRepository,
+              language: language,
+            ),
             const SizedBox(height: 6),
             OutlinedButton.icon(
               onPressed: () => Navigator.of(context).push(

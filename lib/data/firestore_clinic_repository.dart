@@ -51,6 +51,22 @@ class FirestoreClinicRepository implements ClinicRepository {
   }
 
   @override
+  Stream<List<ClinicGalleryItem>> watchGallery() {
+    return _clinic
+        .collection('gallery')
+        .where('active', isEqualTo: true)
+        .where('imageApproved', isEqualTo: true)
+        .where('category', isEqualTo: 'clinic')
+        .orderBy('sortOrder')
+        .snapshots()
+        .map(
+          (snapshot) => snapshot.docs
+              .map((doc) => ClinicGalleryItem.fromMap(doc.id, doc.data()))
+              .toList(),
+        );
+  }
+
+  @override
   Stream<List<ClinicAppointment>> watchAppointments(ClinicUser user) {
     final query = user.isAdmin
         ? _appointments
