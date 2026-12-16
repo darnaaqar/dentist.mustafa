@@ -67,6 +67,10 @@ class AuthController extends ChangeNotifier {
     );
   }
 
+  Future<void> sendPasswordReset(String email) async {
+    await FirebaseAuth.instance.sendPasswordResetEmail(email: email.trim());
+  }
+
   Future<void> createPatientAccount({
     required String displayName,
     required String email,

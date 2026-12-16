@@ -23,6 +23,7 @@ class _AuthScreenState extends State<AuthScreen> {
   bool _createAccount = false;
   bool _working = false;
   String? _error;
+  String? _message;
 
   bool get isArabic => widget.language.isArabic;
 
@@ -39,6 +40,7 @@ class _AuthScreenState extends State<AuthScreen> {
     setState(() {
       _working = true;
       _error = null;
+      _message = null;
     });
     try {
       if (_createAccount) {
@@ -55,13 +57,52 @@ class _AuthScreenState extends State<AuthScreen> {
       }
       if (mounted) Navigator.of(context).pop();
     } on FirebaseAuthException catch (error) {
-      setState(() => _error = _authMessage(error, isArabic));
+      if (mounted) setState(() => _error = _authMessage(error, isArabic));
     } catch (_) {
+      if (mounted) {
+        setState(
+          () => _error = isArabic
+              ? 'تعذّر إكمال العملية. حاول مرة أخرى.'
+              : 'We could not complete that. Please try again.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _working = false);
+    }
+  }
+
+  Future<void> _resetPassword() async {
+    final email = _emailController.text.trim();
+    if (!email.contains('@')) {
       setState(
         () => _error = isArabic
-            ? 'تعذّر إكمال العملية. حاول مرة أخرى.'
-            : 'We could not complete that. Please try again.',
+            ? 'أدخل بريدك الإلكتروني أولاً.'
+            : 'Enter your email address first.',
       );
+      return;
+    }
+    setState(() {
+      _working = true;
+      _error = null;
+      _message = null;
+    });
+    try {
+      await widget.auth.sendPasswordReset(email);
+      if (mounted) {
+        setState(
+          () => _message = isArabic
+              ? 'إذا كان البريد مسجلاً، ستصلك تعليمات إعادة تعيين كلمة المرور.'
+              : 'If the email is registered, you will receive password reset instructions.',
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _error = isArabic
+              ? 'تعذّر إرسال الطلب. تحقق من الإنترنت وحاول مجدداً.'
+              : 'Could not send the request. Check your connection and try again.',
+        );
+      }
     } finally {
       if (mounted) setState(() => _working = false);
     }
@@ -196,7 +237,8 @@ class _AuthScreenState extends State<AuthScreen> {
                             labelText: isArabic ? 'كلمة المرور' : 'Password',
                             prefixIcon: const Icon(Icons.password_outlined),
                           ),
-                          validator: (value) => (value?.length ?? 0) >= 8
+                          validator: (value) =>
+                              (value?.length ?? 0) >= (_createAccount ? 8 : 1)
                               ? null
                               : (isArabic
                                     ? 'استخدم 8 أحرف على الأقل.'
@@ -212,6 +254,10 @@ class _AuthScreenState extends State<AuthScreen> {
                             textAlign: TextAlign.center,
                           ),
                         ],
+                        if (_message != null) ...[
+                          const SizedBox(height: 12),
+                          Text(_message!, textAlign: TextAlign.center),
+                        ],
                         const SizedBox(height: 18),
                         FilledButton(
                           onPressed: _working ? null : _submit,
@@ -225,12 +271,22 @@ class _AuthScreenState extends State<AuthScreen> {
                                 )
                               : Text(isArabic ? 'متابعة' : 'Continue'),
                         ),
+                        if (!_createAccount)
+                          TextButton(
+                            onPressed: _working ? null : _resetPassword,
+                            child: Text(
+                              isArabic
+                                  ? 'نسيت كلمة المرور؟'
+                                  : 'Forgot password?',
+                            ),
+                          ),
                         TextButton(
                           onPressed: _working
                               ? null
                               : () => setState(() {
                                   _createAccount = !_createAccount;
                                   _error = null;
+                                  _message = null;
                                 }),
                           child: Text(
                             _createAccount

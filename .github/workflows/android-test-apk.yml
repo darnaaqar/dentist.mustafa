@@ -12,6 +12,7 @@ on:
         options:
           - local-sample
           - firebase-read-only
+          - firebase-active
         default: local-sample
         required: true
 
@@ -68,7 +69,7 @@ jobs:
         run: flutter test
 
       - name: Build local sample APK
-        if: github.event_name != 'workflow_dispatch' || inputs.dataSource != 'firebase-read-only'
+        if: github.event_name != 'workflow_dispatch' || inputs.dataSource == 'local-sample'
         run: flutter build apk --release --dart-define=DEMO_MODE=true
 
       - name: Build Firebase read-only APK
@@ -91,10 +92,30 @@ jobs:
             --dart-define=FIREBASE_MESSAGING_SENDER_ID="$FIREBASE_MESSAGING_SENDER_ID" \
             --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID"
 
+      - name: Build Firebase active APK
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.dataSource == 'firebase-active'
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+        run: |
+          test -n "$FIREBASE_API_KEY"
+          test -n "$FIREBASE_APP_ID"
+          test -n "$FIREBASE_MESSAGING_SENDER_ID"
+          test "$FIREBASE_PROJECT_ID" = "dr-mustafa-1f25a"
+          flutter build apk --release \
+            --dart-define=DEMO_MODE=false \
+            --dart-define=FIREBASE_READ_ONLY=false \
+            --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY" \
+            --dart-define=FIREBASE_APP_ID="$FIREBASE_APP_ID" \
+            --dart-define=FIREBASE_MESSAGING_SENDER_ID="$FIREBASE_MESSAGING_SENDER_ID" \
+            --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID"
+
       - name: Upload Android Test APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: ${{ inputs.dataSource == 'firebase-read-only' && 'dr-mustafa-firebase-read-only-apk' || 'dr-mustafa-test-apk' }}
+          name: ${{ inputs.dataSource == 'firebase-active' && 'dr-mustafa-firebase-active-apk' || inputs.dataSource == 'firebase-read-only' && 'dr-mustafa-firebase-read-only-apk' || 'dr-mustafa-test-apk' }}
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 90
