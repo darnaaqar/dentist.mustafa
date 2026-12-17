@@ -6,7 +6,7 @@ import '../../data/clinic_repository.dart';
 import '../../domain/clinic_models.dart';
 import '../shared/dental_illustrations.dart';
 
-class ServicesScreen extends StatelessWidget {
+class ServicesScreen extends StatefulWidget {
   const ServicesScreen({
     super.key,
     required this.clinicRepository,
@@ -19,7 +19,16 @@ class ServicesScreen extends StatelessWidget {
   final VoidCallback onBookAppointment;
 
   @override
+  State<ServicesScreen> createState() => _ServicesScreenState();
+}
+
+class _ServicesScreenState extends State<ServicesScreen> {
+  String? _selectedCategory;
+
+  @override
   Widget build(BuildContext context) {
+    final language = widget.language;
+    final clinicRepository = widget.clinicRepository;
     final bool isArabic = language.isArabic;
     return Center(
       child: ConstrainedBox(
@@ -55,11 +64,54 @@ class ServicesScreen extends StatelessWidget {
               );
             }
             final groups = _groupServices(services);
+            final selectedCategory =
+                groups.any(
+                  (group) => group.services.first.groupId == _selectedCategory,
+                )
+                ? _selectedCategory
+                : null;
             return ListView(
               padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
               children: [
                 _ServicesHeader(language: language),
-                for (final group in groups) ...[
+                const SizedBox(height: 12),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 8),
+                        child: ChoiceChip(
+                          label: Text(language.choose('الكل', 'All')),
+                          selected: selectedCategory == null,
+                          onSelected: (_) =>
+                              setState(() => _selectedCategory = null),
+                        ),
+                      ),
+                      for (final group in groups)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 8),
+                          child: ChoiceChip(
+                            label: Text(
+                              group.services.first.categoryName(isArabic),
+                            ),
+                            selected:
+                                selectedCategory ==
+                                group.services.first.groupId,
+                            onSelected: (_) => setState(
+                              () => _selectedCategory =
+                                  group.services.first.groupId,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                for (final group in groups.where(
+                  (group) =>
+                      selectedCategory == null ||
+                      group.services.first.groupId == selectedCategory,
+                )) ...[
                   _CategoryHeading(group: group, language: language),
                   for (final service in group.services)
                     Padding(
@@ -67,7 +119,7 @@ class ServicesScreen extends StatelessWidget {
                       child: _ServiceTile(
                         service: service,
                         language: language,
-                        onBook: onBookAppointment,
+                        onBook: widget.onBookAppointment,
                         canBook: !clinicRepository.isReadOnly,
                       ),
                     ),
@@ -159,11 +211,22 @@ class _ServiceTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isArabic = language.isArabic;
     final imageUrl = service.imageUrl?.trim();
+    const illustratedServices = {
+      'laser_whitening',
+      'clear_aligners',
+      'digital_implants',
+      'root_canal',
+      'veneers_smile_design',
+      'cosmetic_fillings',
+    };
+    final assetPath = illustratedServices.contains(service.id)
+        ? 'assets/images/service_${service.id}.jpg'
+        : null;
     final benefits = service.benefits(isArabic);
     final illustration = DentalServiceIcon(
       artworkKey: service.artworkKey,
       label: service.name(isArabic),
-      size: 34,
+      size: 44,
     );
     return Card(
       color: AppColors.white,
@@ -174,126 +237,153 @@ class _ServiceTile extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Row(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                color: AppColors.turquoiseWash,
+            if (imageUrl?.isNotEmpty == true || assetPath != null) ...[
+              ClipRRect(
                 borderRadius: BorderRadius.circular(14),
+                child: AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: imageUrl?.isNotEmpty == true
+                      ? Image.network(
+                          imageUrl!,
+                          fit: BoxFit.cover,
+                          semanticLabel: service.name(isArabic),
+                          errorBuilder: (_, _, _) => assetPath != null
+                              ? Image.asset(assetPath, fit: BoxFit.cover)
+                              : ColoredBox(
+                                  color: AppColors.turquoiseWash,
+                                  child: Center(child: illustration),
+                                ),
+                        )
+                      : Image.asset(
+                          assetPath!,
+                          fit: BoxFit.cover,
+                          semanticLabel: service.name(isArabic),
+                        ),
+                ),
               ),
-              alignment: Alignment.center,
-              child: imageUrl?.isNotEmpty == true
-                  ? ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.network(
-                        imageUrl!,
-                        width: 46,
-                        height: 46,
-                        fit: BoxFit.cover,
-                        semanticLabel: service.name(isArabic),
-                        errorBuilder: (_, _, _) => illustration,
-                      ),
-                    )
-                  : illustration,
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    service.name(isArabic),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.navy,
-                    ),
+              const SizedBox(height: 14),
+            ],
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: AppColors.turquoiseWash,
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  const SizedBox(height: 5),
-                  Text(
-                    service.description(isArabic),
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: AppColors.muted),
-                  ),
-                  if (service.details(isArabic)?.trim().isNotEmpty == true) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      service.details(isArabic)!.trim(),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodySmall?.copyWith(color: AppColors.muted),
-                    ),
-                  ],
-                  if (benefits.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      language.choose('أبرز النقاط', 'Highlights'),
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: AppColors.navy,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: [
-                        for (final benefit in benefits.take(4))
-                          Chip(
-                            avatar: const Icon(
-                              Icons.check_circle_outline,
-                              size: 15,
-                              color: AppColors.turquoiseDark,
+                  alignment: Alignment.center,
+                  child: illustration,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        service.name(isArabic),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.navy,
                             ),
-                            label: Text(benefit),
-                            labelStyle: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(color: AppColors.navy),
-                            backgroundColor: AppColors.surfaceTint,
-                            side: BorderSide.none,
-                            visualDensity: VisualDensity.compact,
-                          ),
-                      ],
-                    ),
-                  ],
-                  if (service.durationMinutes != null ||
-                      service.priceLabel(isArabic)?.isNotEmpty == true) ...[
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: [
-                        if (service.durationMinutes != null)
-                          _ServiceDetailChip(
-                            icon: Icons.schedule_outlined,
-                            label: isArabic
-                                ? '${service.durationMinutes} دقيقة تقريباً'
-                                : 'About ${service.durationMinutes} min',
-                          ),
-                        if (service.priceLabel(isArabic)?.isNotEmpty == true)
-                          _ServiceDetailChip(
-                            icon: Icons.payments_outlined,
-                            label: service.priceLabel(isArabic)!,
-                          ),
-                      ],
-                    ),
-                  ],
-                  if (canBook) ...[
-                    const SizedBox(height: 8),
-                    TextButton.icon(
-                      onPressed: onBook,
-                      icon: const Icon(Icons.calendar_month_outlined, size: 18),
-                      label: Text(
-                        language.choose('اطلب موعداً', 'Request a time'),
                       ),
-                    ),
-                  ],
-                ],
-              ),
+                      const SizedBox(height: 5),
+                      Text(
+                        service.description(isArabic),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppColors.muted,
+                        ),
+                      ),
+                      if (service.details(isArabic)?.trim().isNotEmpty ==
+                          true) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          service.details(isArabic)!.trim(),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: AppColors.muted),
+                        ),
+                      ],
+                      if (benefits.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          language.choose('أبرز النقاط', 'Highlights'),
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(
+                                color: AppColors.navy,
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                        const SizedBox(height: 4),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: [
+                            for (final benefit in benefits.take(4))
+                              Chip(
+                                avatar: const Icon(
+                                  Icons.check_circle_outline,
+                                  size: 15,
+                                  color: AppColors.turquoiseDark,
+                                ),
+                                label: Text(benefit),
+                                labelStyle: Theme.of(context)
+                                    .textTheme
+                                    .labelSmall
+                                    ?.copyWith(color: AppColors.navy),
+                                backgroundColor: AppColors.surfaceTint,
+                                side: BorderSide.none,
+                                visualDensity: VisualDensity.compact,
+                              ),
+                          ],
+                        ),
+                      ],
+                      if (service.durationMinutes != null ||
+                          service.priceLabel(isArabic)?.isNotEmpty == true) ...[
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: [
+                            if (service.durationMinutes != null)
+                              _ServiceDetailChip(
+                                icon: Icons.schedule_outlined,
+                                label: isArabic
+                                    ? '${service.durationMinutes} دقيقة تقريباً'
+                                    : 'About ${service.durationMinutes} min',
+                              ),
+                            if (service.priceLabel(isArabic)?.isNotEmpty ==
+                                true)
+                              _ServiceDetailChip(
+                                icon: Icons.payments_outlined,
+                                label: service.priceLabel(isArabic)!,
+                              ),
+                          ],
+                        ),
+                      ],
+                      if (canBook) ...[
+                        const SizedBox(height: 8),
+                        TextButton.icon(
+                          onPressed: onBook,
+                          icon: const Icon(
+                            Icons.calendar_month_outlined,
+                            size: 18,
+                          ),
+                          label: Text(
+                            language.choose('اطلب موعداً', 'Request a time'),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
           ],
         ),

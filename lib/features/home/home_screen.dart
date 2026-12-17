@@ -6,6 +6,7 @@ import '../../data/auth_controller.dart';
 import '../../data/clinic_repository.dart';
 import '../../domain/clinic_models.dart';
 import '../shared/dental_illustrations.dart';
+import '../clinic/gallery_section.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -131,6 +132,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         onBook: widget.clinicRepository.isReadOnly
                             ? widget.onViewServices
                             : widget.onBookAppointment,
+                      ),
+                      ClinicGallerySection(
+                        repository: widget.clinicRepository,
+                        language: widget.language,
                       ),
                       if (snapshot.hasError) ...[
                         const SizedBox(height: 12),
