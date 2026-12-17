@@ -393,25 +393,72 @@ class _ServicePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 10,
-      runSpacing: 10,
-      children: [
-        for (final service in services)
-          ActionChip(
-            onPressed: onTap,
-            avatar: DentalServiceIcon(
-              artworkKey: service.artworkKey,
-              label: service.name(language.isArabic),
-              size: 22,
+    return SizedBox(
+      height: 210,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: services.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
+        itemBuilder: (context, index) {
+          final service = services[index];
+          final imageUrl = service.imageUrl?.trim();
+          return SizedBox(
+            width: 186,
+            child: Material(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(20),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onTap,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: imageUrl?.isNotEmpty == true
+                          ? Image.network(
+                              imageUrl!,
+                              fit: BoxFit.cover,
+                              semanticLabel: service.name(language.isArabic),
+                              errorBuilder: (_, _, _) =>
+                                  _previewFallback(service),
+                            )
+                          : _previewFallback(service),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      child: Text(
+                        service.name(language.isArabic),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color: AppColors.navy,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-            label: Text(service.name(language.isArabic)),
-            backgroundColor: AppColors.white,
-            side: const BorderSide(color: AppColors.line),
-          ),
-      ],
+          );
+        },
+      ),
     );
   }
+
+  Widget _previewFallback(ClinicService service) => ColoredBox(
+    color: AppColors.turquoiseWash,
+    child: Center(
+      child: DentalServiceIcon(
+        artworkKey: service.artworkKey,
+        label: service.name(language.isArabic),
+        size: 54,
+      ),
+    ),
+  );
 }
 
 class _ServiceLoadingRow extends StatelessWidget {
