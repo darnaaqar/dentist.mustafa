@@ -54,4 +54,11 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/images/
+    - assets/images/doctor_mustafa.png
+    - assets/images/dr_mustafa_icon_source.png
+    - assets/images/service_clear_aligners.jpg
+    - assets/images/service_cosmetic_fillings.jpg
+    - assets/images/service_digital_implants.jpg
+    - assets/images/service_laser_whitening.jpg
+    - assets/images/service_root_canal.jpg
+    - assets/images/service_veneers_smile_design.jpg

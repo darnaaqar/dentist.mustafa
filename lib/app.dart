@@ -260,7 +260,7 @@ class _BrandMark extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipOval(
       child: Image.asset(
-        'assets/images/doctor_mustafa_icon_source.png',
+        'assets/images/dr_mustafa_icon_source.png',
         width: size,
         height: size,
         fit: BoxFit.cover,

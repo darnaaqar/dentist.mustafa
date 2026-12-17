@@ -129,6 +129,7 @@ class ClinicService {
     this.benefitsAr = const [],
     this.benefitsEn = const [],
     this.imageUrl,
+    this.imageUrls = const [],
     this.categoryId,
     this.categoryNameAr,
     this.categoryNameEn,
@@ -149,6 +150,7 @@ class ClinicService {
   final List<String> benefitsAr;
   final List<String> benefitsEn;
   final String? imageUrl;
+  final List<String> imageUrls;
   final String? categoryId;
   final String? categoryNameAr;
   final String? categoryNameEn;
@@ -171,6 +173,16 @@ class ClinicService {
   String get artworkKey =>
       illustrationKey?.trim().isNotEmpty == true ? illustrationKey!.trim() : id;
 
+  List<String> get galleryImages {
+    final urls = imageUrls
+        .map((url) => url.trim())
+        .where((url) => url.isNotEmpty)
+        .toList();
+    if (urls.isNotEmpty) return urls;
+    final url = imageUrl?.trim();
+    return url == null || url.isEmpty ? const [] : [url];
+  }
+
   factory ClinicService.fromMap(String id, Map<String, dynamic> data) {
     return ClinicService(
       id: id,
@@ -187,6 +199,9 @@ class ClinicService {
       benefitsAr: ClinicProfile._splitList(data['benefitsAr']),
       benefitsEn: ClinicProfile._splitList(data['benefitsEn']),
       imageUrl: data['imageUrl'] as String?,
+      imageUrls:
+          (data['imageUrls'] as List?)?.whereType<String>().toList() ??
+          const [],
       categoryId: data['categoryId'] as String?,
       categoryNameAr: data['categoryNameAr'] as String?,
       categoryNameEn: data['categoryNameEn'] as String?,

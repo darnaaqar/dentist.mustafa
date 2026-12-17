@@ -210,8 +210,7 @@ class _ServiceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isArabic = language.isArabic;
-    final imageUrl = service.imageUrl?.trim();
-    final luxuryImage = luxuryServiceImage(service.id);
+    final images = service.galleryImages;
     const illustratedServices = {
       'laser_whitening',
       'clear_aligners',
@@ -241,28 +240,25 @@ class _ServiceTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (imageUrl?.isNotEmpty == true || assetPath != null) ...[
+            if (images.isNotEmpty || assetPath != null) ...[
               ClipRRect(
                 borderRadius: BorderRadius.circular(14),
                 child: AspectRatio(
                   aspectRatio: 16 / 9,
-                  child: luxuryImage != null
-                      ? Image.asset(
-                          luxuryImage,
-                          fit: BoxFit.cover,
-                          semanticLabel: service.name(isArabic),
-                        )
-                      : imageUrl?.isNotEmpty == true
-                      ? Image.network(
-                          imageUrl!,
-                          fit: BoxFit.cover,
-                          semanticLabel: service.name(isArabic),
-                          errorBuilder: (_, _, _) => assetPath != null
-                              ? Image.asset(assetPath, fit: BoxFit.cover)
-                              : ColoredBox(
-                                  color: AppColors.turquoiseWash,
-                                  child: Center(child: illustration),
-                                ),
+                  child: images.isNotEmpty
+                      ? PageView.builder(
+                          itemCount: images.length,
+                          itemBuilder: (context, index) => Image.network(
+                            images[index],
+                            fit: BoxFit.cover,
+                            semanticLabel: service.name(isArabic),
+                            errorBuilder: (_, _, _) => assetPath != null
+                                ? Image.asset(assetPath, fit: BoxFit.cover)
+                                : ColoredBox(
+                                    color: AppColors.turquoiseWash,
+                                    child: Center(child: illustration),
+                                  ),
+                          ),
                         )
                       : Image.asset(
                           assetPath!,
@@ -271,6 +267,16 @@ class _ServiceTile extends StatelessWidget {
                         ),
                 ),
               ),
+              if (images.length > 1)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    language.choose('اسحب لعرض الصور', 'Swipe to view images'),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.labelSmall?.copyWith(color: AppColors.muted),
+                  ),
+                ),
               const SizedBox(height: 14),
             ],
             Row(

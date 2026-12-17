@@ -2,19 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_theme.dart';
 
-/// Bundled artwork for the clinic's current service catalogue.
-String? luxuryServiceImage(String serviceId) {
-  const services = {
-    'clear_aligners',
-    'digital_implants',
-    'veneers_smile_design',
-    'laser_whitening',
-  };
-  return services.contains(serviceId)
-      ? 'assets/images/luxury_$serviceId.jpg'
-      : null;
-}
-
 class DentalToothMark extends StatelessWidget {
   const DentalToothMark({
     super.key,

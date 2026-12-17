@@ -401,8 +401,7 @@ class _ServicePreview extends StatelessWidget {
         separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
           final service = services[index];
-          final imageUrl = service.imageUrl?.trim();
-          final luxuryImage = luxuryServiceImage(service.id);
+          final imageUrl = service.galleryImages.firstOrNull;
           return SizedBox(
             width: 186,
             child: Material(
@@ -415,13 +414,7 @@ class _ServicePreview extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(
-                      child: luxuryImage != null
-                          ? Image.asset(
-                              luxuryImage,
-                              fit: BoxFit.cover,
-                              semanticLabel: service.name(language.isArabic),
-                            )
-                          : imageUrl?.isNotEmpty == true
+                      child: imageUrl?.isNotEmpty == true
                           ? Image.network(
                               imageUrl!,
                               fit: BoxFit.cover,
