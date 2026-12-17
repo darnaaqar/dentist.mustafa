@@ -211,6 +211,7 @@ class _ServiceTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isArabic = language.isArabic;
     final imageUrl = service.imageUrl?.trim();
+    final luxuryImage = luxuryServiceImage(service.id);
     const illustratedServices = {
       'laser_whitening',
       'clear_aligners',
@@ -245,7 +246,13 @@ class _ServiceTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
                 child: AspectRatio(
                   aspectRatio: 16 / 9,
-                  child: imageUrl?.isNotEmpty == true
+                  child: luxuryImage != null
+                      ? Image.asset(
+                          luxuryImage,
+                          fit: BoxFit.cover,
+                          semanticLabel: service.name(isArabic),
+                        )
+                      : imageUrl?.isNotEmpty == true
                       ? Image.network(
                           imageUrl!,
                           fit: BoxFit.cover,
