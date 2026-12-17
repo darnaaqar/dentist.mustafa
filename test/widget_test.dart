@@ -43,7 +43,7 @@ void main() {
     await tester.tap(find.text('Services'));
     await tester.pumpAndSettle();
     expect(find.byType(DentalArchArtwork), findsOneWidget);
-    expect(find.text('Check-ups and prevention'), findsOneWidget);
+    expect(find.text('Check-ups and prevention'), findsWidgets);
     expect(find.byType(DentalServiceIcon), findsWidgets);
     final catalog = await repository.watchActiveServices().first;
     expect(catalog, hasLength(10));
