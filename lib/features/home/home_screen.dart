@@ -16,7 +16,9 @@ class HomeScreen extends StatefulWidget {
     required this.language,
     required this.onBookAppointment,
     required this.onViewServices,
-    required this.onViewClinic,
+    required this.onAboutUs,
+    required this.onContact,
+    required this.onLocation,
   });
 
   final AuthController auth;
@@ -24,7 +26,9 @@ class HomeScreen extends StatefulWidget {
   final AppLanguage language;
   final VoidCallback onBookAppointment;
   final VoidCallback onViewServices;
-  final VoidCallback onViewClinic;
+  final VoidCallback onAboutUs;
+  final VoidCallback onContact;
+  final VoidCallback onLocation;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -94,7 +98,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       _QuickActions(
                         language: widget.language,
                         onServices: widget.onViewServices,
-                        onClinic: widget.onViewClinic,
+                        onAboutUs: widget.onAboutUs,
+                        onContact: widget.onContact,
+                        onLocation: widget.onLocation,
                         onGallery: () {
                           final target = _galleryKey.currentContext;
                           if (target != null) {
@@ -217,7 +223,9 @@ class _QuickActions extends StatelessWidget {
   const _QuickActions({
     required this.language,
     required this.onServices,
-    required this.onClinic,
+    required this.onAboutUs,
+    required this.onContact,
+    required this.onLocation,
     required this.onGallery,
     required this.onAppointment,
     required this.readOnly,
@@ -225,7 +233,9 @@ class _QuickActions extends StatelessWidget {
 
   final AppLanguage language;
   final VoidCallback onServices;
-  final VoidCallback onClinic;
+  final VoidCallback onAboutUs;
+  final VoidCallback onContact;
+  final VoidCallback onLocation;
   final VoidCallback onGallery;
   final VoidCallback onAppointment;
   final bool readOnly;
@@ -278,12 +288,12 @@ class _QuickActions extends StatelessWidget {
             action(
               Icons.info_outline,
               language.choose('عن العيادة', 'About us'),
-              onClinic,
+              onAboutUs,
             ),
             action(
               Icons.phone_outlined,
               language.choose('التواصل', 'Contact'),
-              onClinic,
+              onContact,
             ),
           ],
         ),
@@ -294,7 +304,7 @@ class _QuickActions extends StatelessWidget {
             action(
               Icons.location_on_outlined,
               language.choose('الموقع', 'Location'),
-              onClinic,
+              onLocation,
             ),
             action(
               Icons.photo_library_outlined,

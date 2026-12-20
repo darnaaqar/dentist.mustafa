@@ -5,10 +5,13 @@ import 'core/app_theme.dart';
 import 'data/auth_controller.dart';
 import 'data/clinic_repository.dart';
 import 'features/appointments/appointments_screen.dart';
-import 'features/clinic/clinic_screen.dart';
+import 'features/clinic/about_us_screen.dart';
+import 'features/clinic/contact_screen.dart';
+import 'features/clinic/location_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/services/services_screen.dart';
 import 'features/doctor/doctor_dashboard_screen.dart';
+import 'features/settings/settings_screen.dart';
 import 'features/shared/dental_illustrations.dart';
 
 class DrMustafaApp extends StatefulWidget {
@@ -107,7 +110,30 @@ class _ClinicShellState extends State<ClinicShell> {
       language: widget.language,
       onBookAppointment: _openAppointments,
       onViewServices: () => _select(2),
-      onViewClinic: () => _select(4),
+      onAboutUs: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => AboutUsScreen(
+            clinicRepository: widget.clinicRepository,
+            language: widget.language,
+          ),
+        ),
+      ),
+      onContact: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ContactScreen(
+            clinicRepository: widget.clinicRepository,
+            language: widget.language,
+          ),
+        ),
+      ),
+      onLocation: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => LocationScreen(
+            clinicRepository: widget.clinicRepository,
+            language: widget.language,
+          ),
+        ),
+      ),
     ),
     ServicesScreen(
       clinicRepository: widget.clinicRepository,
@@ -135,10 +161,11 @@ class _ClinicShellState extends State<ClinicShell> {
         ),
       ),
     ),
-    ClinicScreen(
+    SettingsScreen(
       auth: widget.auth,
       clinicRepository: widget.clinicRepository,
       language: widget.language,
+      onLanguageChanged: (next) => widget.onLanguageChanged(next),
       onOpenDoctorDashboard: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => DoctorDashboardScreen(
