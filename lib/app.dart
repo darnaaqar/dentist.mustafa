@@ -94,6 +94,7 @@ class _ClinicShellState extends State<ClinicShell> {
       language: widget.language,
       onBookAppointment: () => setState(() => _selectedIndex = 2),
       onViewServices: () => setState(() => _selectedIndex = 1),
+      onViewClinic: () => setState(() => _selectedIndex = 3),
     ),
     ServicesScreen(
       clinicRepository: widget.clinicRepository,

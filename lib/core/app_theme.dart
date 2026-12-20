@@ -3,11 +3,11 @@ import 'package:material_ui/material_ui.dart';
 abstract final class AppColors {
   static const navy = Color(0xFF10243A);
   static const navyDeep = Color(0xFF0A1929);
-  static const turquoise = Color(0xFF12C7D9);
-  static const turquoiseDark = Color(0xFF087C89);
-  static const turquoiseWash = Color(0xFFE4F8FA);
-  static const background = Color(0xFFF4F8FB);
-  static const surfaceTint = Color(0xFFEDF4F7);
+  static const turquoise = Color(0xFF0785ED);
+  static const turquoiseDark = Color(0xFF0752A4);
+  static const turquoiseWash = Color(0xFFE3F1FF);
+  static const background = Color(0xFFF3F8FF);
+  static const surfaceTint = Color(0xFFEBF3FF);
   static const muted = Color(0xFF627487);
   static const line = Color(0xFFE1E8EF);
   static const white = Color(0xFFFFFFFF);

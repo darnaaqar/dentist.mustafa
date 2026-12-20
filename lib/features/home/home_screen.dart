@@ -16,6 +16,7 @@ class HomeScreen extends StatefulWidget {
     required this.language,
     required this.onBookAppointment,
     required this.onViewServices,
+    required this.onViewClinic,
   });
 
   final AuthController auth;
@@ -23,6 +24,7 @@ class HomeScreen extends StatefulWidget {
   final AppLanguage language;
   final VoidCallback onBookAppointment;
   final VoidCallback onViewServices;
+  final VoidCallback onViewClinic;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -30,6 +32,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late Future<ClinicProfile> _profile;
+  final GlobalKey _galleryKey = GlobalKey();
 
   bool get isArabic => widget.language.isArabic;
 
@@ -87,6 +90,25 @@ class _HomeScreenState extends State<HomeScreen> {
                         canRequestAppointment:
                             !widget.clinicRepository.isReadOnly,
                       ),
+                      const SizedBox(height: 20),
+                      _QuickActions(
+                        language: widget.language,
+                        onServices: widget.onViewServices,
+                        onClinic: widget.onViewClinic,
+                        onGallery: () {
+                          final target = _galleryKey.currentContext;
+                          if (target != null) {
+                            Scrollable.ensureVisible(
+                              target,
+                              duration: const Duration(milliseconds: 300),
+                            );
+                          }
+                        },
+                        onAppointment: widget.clinicRepository.isReadOnly
+                            ? widget.onViewServices
+                            : widget.onBookAppointment,
+                        readOnly: widget.clinicRepository.isReadOnly,
+                      ),
                       const SizedBox(height: 28),
                       _SectionHeader(
                         title: isArabic ? 'خدمات العيادة' : 'Clinic services',
@@ -134,6 +156,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             : widget.onBookAppointment,
                       ),
                       ClinicGallerySection(
+                        key: _galleryKey,
                         repository: widget.clinicRepository,
                         language: widget.language,
                       ),
@@ -153,6 +176,106 @@ class _HomeScreenState extends State<HomeScreen> {
           },
         );
       },
+    );
+  }
+}
+
+class _QuickActions extends StatelessWidget {
+  const _QuickActions({
+    required this.language,
+    required this.onServices,
+    required this.onClinic,
+    required this.onGallery,
+    required this.onAppointment,
+    required this.readOnly,
+  });
+
+  final AppLanguage language;
+  final VoidCallback onServices;
+  final VoidCallback onClinic;
+  final VoidCallback onGallery;
+  final VoidCallback onAppointment;
+  final bool readOnly;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget action(IconData icon, String label, VoidCallback onTap) => Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Material(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(20),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 16),
+              child: Column(
+                children: [
+                  Icon(icon, color: AppColors.turquoise, size: 30),
+                  const SizedBox(height: 8),
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: AppColors.navy,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return Column(
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            action(
+              Icons.medical_services_outlined,
+              language.choose('خدماتنا', 'Our care'),
+              onServices,
+            ),
+            action(
+              Icons.info_outline,
+              language.choose('عن العيادة', 'About us'),
+              onClinic,
+            ),
+            action(
+              Icons.phone_outlined,
+              language.choose('التواصل', 'Contact'),
+              onClinic,
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            action(
+              Icons.location_on_outlined,
+              language.choose('الموقع', 'Location'),
+              onClinic,
+            ),
+            action(
+              Icons.photo_library_outlined,
+              language.choose('صور العيادة', 'Gallery'),
+              onGallery,
+            ),
+            action(
+              Icons.calendar_month_outlined,
+              readOnly
+                  ? language.choose('استكشف', 'Explore')
+                  : language.choose('حجز موعد', 'Book a visit'),
+              onAppointment,
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -208,143 +331,103 @@ class _DoctorHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String? imageUrl = profile.doctorImageUrl?.trim();
     final String? doctorName = profile.doctorName(language.isArabic);
     final String? doctorTitle = profile.doctorTitle(language.isArabic);
-    final String? doctorAbout = profile.doctorAbout(language.isArabic);
-    final String tagline = doctorAbout?.isNotEmpty == true
-        ? doctorAbout!
-        : profile.tagline(language.isArabic);
     return Container(
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
-          colors: [AppColors.navy, AppColors.navyDeep],
+          colors: [Color(0xFFFFFFFF), Color(0xFFDDEEFF)],
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: const Color(0xFFD4E5F7)),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: FractionallySizedBox(
-                widthFactor: 0.53,
-                heightFactor: 1,
-                child: imageUrl?.isNotEmpty == true
-                    ? Image.network(
-                        imageUrl!,
-                        fit: BoxFit.cover,
-                        alignment: Alignment.topCenter,
-                        errorBuilder: (context, error, stackTrace) =>
-                            Image.asset(
-                              'assets/images/doctor_mustafa.png',
-                              fit: BoxFit.cover,
-                              alignment: Alignment.topCenter,
-                            ),
-                      )
-                    : Image.asset(
-                        'assets/images/doctor_mustafa.png',
-                        fit: BoxFit.cover,
-                        alignment: Alignment.topCenter,
-                        semanticLabel: language.choose(
-                          'صورة الطبيب',
-                          'Doctor portrait',
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const DentalToothMark(size: 38),
+                      const SizedBox(height: 12),
+                      Text(
+                        doctorName?.isNotEmpty == true
+                            ? doctorName!
+                            : profile.name(language.isArabic),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          color: AppColors.navy,
+                          fontWeight: FontWeight.w800,
                         ),
-                        errorBuilder: (context, error, stackTrace) =>
-                            const ColoredBox(color: AppColors.navyDeep),
                       ),
-              ),
-            ),
-          ),
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [
-                    AppColors.navy,
-                    AppColors.navy.withValues(alpha: 0.94),
-                    AppColors.navy.withValues(alpha: 0.12),
-                  ],
-                  stops: const [0, 0.49, 1],
+                      const SizedBox(height: 18),
+                      Text(
+                        language.choose(
+                          'ابتسامة صحية\nلحياة أجمل',
+                          'A healthy smile\nfor a brighter life',
+                        ),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          color: AppColors.turquoiseDark,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        doctorTitle?.isNotEmpty == true
+                            ? doctorTitle!
+                            : profile.specialty(language.isArabic),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppColors.turquoiseDark,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 210),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Text(
-                    doctorName?.isNotEmpty == true
-                        ? doctorName!
-                        : profile.name(language.isArabic),
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: AppColors.white,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    doctorTitle?.isNotEmpty == true
-                        ? doctorTitle!
-                        : profile.specialty(language.isArabic),
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.white.withValues(alpha: 0.86),
-                    ),
-                  ),
-                  if (tagline.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 245),
-                      child: Text(
-                        tagline,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.white.withValues(alpha: 0.8),
-                        ),
+                const SizedBox(width: 14),
+                Flexible(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Image.asset(
+                      'assets/images/doctor_mustafa.png',
+                      width: 180,
+                      height: 240,
+                      fit: BoxFit.cover,
+                      alignment: Alignment.topCenter,
+                      semanticLabel: language.choose(
+                        'صورة الطبيب',
+                        'Doctor portrait',
                       ),
                     ),
-                  ],
-                  const SizedBox(height: 16),
-                  FilledButton.icon(
-                    onPressed: onBook,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.turquoise,
-                      foregroundColor: AppColors.navy,
-                      minimumSize: const Size(0, 48),
-                    ),
-                    icon: Icon(
-                      canRequestAppointment
-                          ? Icons.calendar_month_outlined
-                          : Icons.medical_services_outlined,
-                    ),
-                    label: Text(
-                      canRequestAppointment
-                          ? language.choose(
-                              'اطلب موعداً',
-                              'Request an appointment',
-                            )
-                          : language.choose(
-                              'استعرض الخدمات',
-                              'Explore services',
-                            ),
-                    ),
                   ),
-                ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            FilledButton.icon(
+              onPressed: onBook,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.turquoiseDark,
+                foregroundColor: AppColors.white,
+              ),
+              icon: Icon(
+                canRequestAppointment
+                    ? Icons.calendar_month_outlined
+                    : Icons.medical_services_outlined,
+              ),
+              label: Text(
+                canRequestAppointment
+                    ? language.choose('اطلب موعداً', 'Request an appointment')
+                    : language.choose('استعرض الخدمات', 'Explore services'),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
