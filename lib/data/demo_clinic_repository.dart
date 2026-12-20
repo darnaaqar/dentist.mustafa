@@ -10,7 +10,22 @@ class DemoClinicRepository implements ClinicRepository {
   bool get isReadOnly => false;
 
   final List<ClinicAppointment> _appointments = [];
+  final Map<String, Set<String>> _favoriteServiceIds = {};
   final StreamController<void> _changes = StreamController<void>.broadcast();
+
+  @override
+  Future<Set<String>> getFavoriteServiceIds(String uid) async =>
+      Set<String>.of(_favoriteServiceIds[uid] ?? const {});
+
+  @override
+  Future<void> addFavoriteService(String uid, String serviceId) async {
+    _favoriteServiceIds.putIfAbsent(uid, () => <String>{}).add(serviceId);
+  }
+
+  @override
+  Future<void> removeFavoriteService(String uid, String serviceId) async {
+    _favoriteServiceIds[uid]?.remove(serviceId);
+  }
 
   static const List<ClinicService> _services = [
     ClinicService(

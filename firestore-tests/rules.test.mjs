@@ -234,3 +234,28 @@ test('users can create their own basic profile but cannot self-assign extra role
   await assertSucceeds(getDoc(doc(db, 'users/patient')));
   await assertFails(getDoc(doc(db, 'users/attacker')));
 });
+
+test('users can manage only their own favorite service documents', async () => {
+  const patient = testEnvironment.authenticatedContext('patient').firestore();
+  const stranger = testEnvironment.authenticatedContext('stranger').firestore();
+  const favoritePath = 'users/patient/favorites/checkup';
+
+  await assertSucceeds(
+    setDoc(doc(patient, favoritePath), {
+      serviceId: 'checkup',
+      createdAt: serverTimestamp(),
+    }),
+  );
+  await assertSucceeds(getDocs(collection(patient, 'users/patient/favorites')));
+  await assertFails(getDocs(collection(stranger, 'users/patient/favorites')));
+  await assertFails(
+    setDoc(doc(stranger, 'users/patient/favorites/other'), {
+      serviceId: 'other',
+      createdAt: serverTimestamp(),
+    }),
+  );
+  await assertFails(
+    updateDoc(doc(patient, favoritePath), { serviceId: 'other' }),
+  );
+  await assertSucceeds(deleteDoc(doc(patient, favoritePath)));
+});

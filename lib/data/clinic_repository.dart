@@ -11,6 +11,12 @@ abstract interface class ClinicRepository {
 
   Stream<List<ClinicAppointment>> watchAppointments(ClinicUser user);
 
+  Future<Set<String>> getFavoriteServiceIds(String uid);
+
+  Future<void> addFavoriteService(String uid, String serviceId);
+
+  Future<void> removeFavoriteService(String uid, String serviceId);
+
   Future<void> createUserProfile({
     required String uid,
     required String email,

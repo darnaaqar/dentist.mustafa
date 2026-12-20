@@ -83,6 +83,43 @@ class FirestoreClinicRepository implements ClinicRepository {
   }
 
   @override
+  Future<Set<String>> getFavoriteServiceIds(String uid) async {
+    final snapshot = await _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('favorites')
+        .get();
+    return snapshot.docs.map((document) => document.id).toSet();
+  }
+
+  @override
+  Future<void> addFavoriteService(String uid, String serviceId) async {
+    final favorite = _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('favorites')
+        .doc(serviceId);
+    await _firestore.runTransaction((transaction) async {
+      final snapshot = await transaction.get(favorite);
+      if (snapshot.exists) return;
+      transaction.set(favorite, {
+        'serviceId': serviceId,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    });
+  }
+
+  @override
+  Future<void> removeFavoriteService(String uid, String serviceId) async {
+    await _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('favorites')
+        .doc(serviceId)
+        .delete();
+  }
+
+  @override
   Future<void> createUserProfile({
     required String uid,
     required String email,

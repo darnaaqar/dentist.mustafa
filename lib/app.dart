@@ -85,6 +85,35 @@ class _ClinicShellState extends State<ClinicShell> {
   int _selectedIndex = 0;
   bool _showAppointments = false;
   final Set<String> _favoriteIds = {};
+  String? _favoriteUid;
+  int _favoriteLoadRevision = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.auth.addListener(_handleAuthChange);
+    _loadFavoritesForCurrentUser();
+  }
+
+  @override
+  void didUpdateWidget(covariant ClinicShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.auth != widget.auth) {
+      oldWidget.auth.removeListener(_handleAuthChange);
+      widget.auth.addListener(_handleAuthChange);
+      _favoriteUid = null;
+      _loadFavoritesForCurrentUser();
+    } else if (oldWidget.clinicRepository != widget.clinicRepository) {
+      _favoriteUid = null;
+      _loadFavoritesForCurrentUser();
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.auth.removeListener(_handleAuthChange);
+    super.dispose();
+  }
 
   void _select(int index) => setState(() {
     _showAppointments = false;
@@ -93,9 +122,84 @@ class _ClinicShellState extends State<ClinicShell> {
 
   void _openAppointments() => setState(() => _showAppointments = true);
 
-  void _toggleFavorite(String id) => setState(() {
-    if (!_favoriteIds.add(id)) _favoriteIds.remove(id);
-  });
+  void _handleAuthChange() => _loadFavoritesForCurrentUser();
+
+  Future<void> _loadFavoritesForCurrentUser() async {
+    final user = widget.auth.currentUser;
+    final uid = user?.uid;
+    if (_favoriteUid == uid) return;
+    _favoriteUid = uid;
+    final revision = ++_favoriteLoadRevision;
+    _favoriteIds.clear();
+    if (mounted) setState(() {});
+    if (user == null ||
+        widget.auth.demoMode ||
+        widget.clinicRepository.isReadOnly) {
+      return;
+    }
+    try {
+      final favoriteIds = await widget.clinicRepository.getFavoriteServiceIds(
+        user.uid,
+      );
+      if (!mounted || revision != _favoriteLoadRevision) return;
+      setState(() => _favoriteIds.addAll(favoriteIds));
+    } catch (_) {
+      // Favorites remain usable in memory if Firestore is temporarily unavailable.
+    }
+  }
+
+  Future<void> _toggleFavorite(String id) async {
+    final revision = ++_favoriteLoadRevision;
+    final wasFavorite = _favoriteIds.contains(id);
+    setState(() {
+      if (wasFavorite) {
+        _favoriteIds.remove(id);
+      } else {
+        _favoriteIds.add(id);
+      }
+    });
+    final user = widget.auth.currentUser;
+    if (user == null ||
+        widget.auth.demoMode ||
+        widget.clinicRepository.isReadOnly) {
+      return;
+    }
+    try {
+      if (wasFavorite) {
+        await widget.clinicRepository.removeFavoriteService(user.uid, id);
+      } else {
+        await widget.clinicRepository.addFavoriteService(user.uid, id);
+      }
+      final favoriteIds = await widget.clinicRepository.getFavoriteServiceIds(
+        user.uid,
+      );
+      if (!mounted || revision != _favoriteLoadRevision) return;
+      setState(() {
+        _favoriteIds
+          ..clear()
+          ..addAll(favoriteIds);
+      });
+    } catch (_) {
+      if (!mounted || revision != _favoriteLoadRevision) return;
+      setState(() {
+        if (wasFavorite) {
+          _favoriteIds.add(id);
+        } else {
+          _favoriteIds.remove(id);
+        }
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.language.choose(
+              'تعذر حفظ المفضلة. حاول مرة أخرى.',
+              'Could not save favorite. Please try again.',
+            ),
+          ),
+        ),
+      );
+    }
+  }
 
   bool get isArabic => widget.language.isArabic;
 
