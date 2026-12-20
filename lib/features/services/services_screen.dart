@@ -12,11 +12,17 @@ class ServicesScreen extends StatefulWidget {
     required this.clinicRepository,
     required this.language,
     required this.onBookAppointment,
+    this.favoriteIds = const {},
+    this.onToggleFavorite,
+    this.favoritesOnly = false,
   });
 
   final ClinicRepository clinicRepository;
   final AppLanguage language;
   final VoidCallback onBookAppointment;
+  final Set<String> favoriteIds;
+  final ValueChanged<String>? onToggleFavorite;
+  final bool favoritesOnly;
 
   @override
   State<ServicesScreen> createState() => _ServicesScreenState();
@@ -51,14 +57,30 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 !snapshot.hasData) {
               return const Center(child: CircularProgressIndicator());
             }
-            final services = snapshot.data ?? const [];
+            final services = (snapshot.data ?? const <ClinicService>[])
+                .where(
+                  (service) =>
+                      !widget.favoritesOnly ||
+                      widget.favoriteIds.contains(service.id),
+                )
+                .toList();
             if (services.isEmpty) {
               return _StateMessage(
                 icon: Icons.medical_services_outlined,
-                title: isArabic
+                title: widget.favoritesOnly
+                    ? language.choose(
+                        'لا توجد خدمات مفضلة',
+                        'No favorite services yet',
+                      )
+                    : isArabic
                     ? 'الخدمات قيد الإعداد'
                     : 'Services are being set up',
-                body: isArabic
+                body: widget.favoritesOnly
+                    ? language.choose(
+                        'اختر النجمة بجانب الخدمة لإضافتها.',
+                        'Select the star on a service to add it here.',
+                      )
+                    : isArabic
                     ? 'ستظهر الخدمات هنا بعد أن تضيفها العيادة.'
                     : 'The clinic will add its services here.',
               );
@@ -121,6 +143,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
                         language: language,
                         onBook: widget.onBookAppointment,
                         canBook: !clinicRepository.isReadOnly,
+                        isFavorite: widget.favoriteIds.contains(service.id),
+                        onToggleFavorite: widget.onToggleFavorite == null
+                            ? null
+                            : () => widget.onToggleFavorite!(service.id),
                       ),
                     ),
                 ],
@@ -200,12 +226,16 @@ class _ServiceTile extends StatelessWidget {
     required this.language,
     required this.onBook,
     required this.canBook,
+    required this.isFavorite,
+    required this.onToggleFavorite,
   });
 
   final ClinicService service;
   final AppLanguage language;
   final VoidCallback onBook;
   final bool canBook;
+  final bool isFavorite;
+  final VoidCallback? onToggleFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -396,6 +426,17 @@ class _ServiceTile extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (onToggleFavorite != null)
+                  IconButton(
+                    onPressed: onToggleFavorite,
+                    tooltip: isFavorite
+                        ? language.choose('إزالة من المفضلة', 'Remove favorite')
+                        : language.choose('إضافة للمفضلة', 'Add favorite'),
+                    icon: Icon(
+                      isFavorite ? Icons.star : Icons.star_border,
+                      color: AppColors.turquoiseDark,
+                    ),
+                  ),
               ],
             ),
           ],

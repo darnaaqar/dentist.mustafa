@@ -109,6 +109,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             : widget.onBookAppointment,
                         readOnly: widget.clinicRepository.isReadOnly,
                       ),
+                      const SizedBox(height: 18),
+                      _MissionBanner(language: widget.language),
                       const SizedBox(height: 28),
                       _SectionHeader(
                         title: isArabic ? 'خدمات العيادة' : 'Clinic services',
@@ -180,6 +182,37 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+class _MissionBanner extends StatelessWidget {
+  const _MissionBanner({required this.language});
+
+  final AppLanguage language;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 22),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFFE5F5FF), Color(0xFFBCE5FF), Color(0xFFE5F5FF)],
+        ),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Text(
+        language.choose(
+          'صحة أسنانك هي رسالتنا',
+          'Your dental health, our mission',
+        ),
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          color: AppColors.navy,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
 class _QuickActions extends StatelessWidget {
   const _QuickActions({
     required this.language,
@@ -205,6 +238,8 @@ class _QuickActions extends StatelessWidget {
         child: Material(
           color: AppColors.white,
           borderRadius: BorderRadius.circular(20),
+          elevation: 2,
+          shadowColor: const Color(0xFFB7D1EF),
           child: InkWell(
             borderRadius: BorderRadius.circular(20),
             onTap: onTap,
@@ -335,10 +370,13 @@ class _DoctorHero extends StatelessWidget {
     final String? doctorTitle = profile.doctorTitle(language.isArabic);
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [Color(0xFFFFFFFF), Color(0xFFDDEEFF)],
+        image: DecorationImage(
+          image: const AssetImage('assets/images/stitch_clinic_background.png'),
+          fit: BoxFit.cover,
+          colorFilter: ColorFilter.mode(
+            Colors.white.withValues(alpha: 0.48),
+            BlendMode.srcOver,
+          ),
         ),
         borderRadius: BorderRadius.circular(26),
         border: Border.all(color: const Color(0xFFD4E5F7)),
@@ -377,6 +415,13 @@ class _DoctorHero extends StatelessWidget {
                           fontWeight: FontWeight.w800,
                         ),
                       ),
+                      const SizedBox(height: 8),
+                      Image.asset(
+                        'assets/images/stitch_tooth.png',
+                        height: 90,
+                        fit: BoxFit.contain,
+                        excludeFromSemantics: true,
+                      ),
                       const SizedBox(height: 6),
                       Text(
                         doctorTitle?.isNotEmpty == true
@@ -393,15 +438,28 @@ class _DoctorHero extends StatelessWidget {
                 Flexible(
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(20),
-                    child: Image.asset(
-                      'assets/images/doctor_mustafa.png',
-                      width: 180,
-                      height: 240,
-                      fit: BoxFit.cover,
-                      alignment: Alignment.topCenter,
-                      semanticLabel: language.choose(
-                        'صورة الطبيب',
-                        'Doctor portrait',
+                    child: ShaderMask(
+                      blendMode: BlendMode.dstIn,
+                      shaderCallback: (bounds) => const RadialGradient(
+                        center: Alignment(0, -0.1),
+                        radius: 0.85,
+                        colors: [
+                          Colors.black,
+                          Colors.black,
+                          Colors.transparent,
+                        ],
+                        stops: [0, 0.64, 1],
+                      ).createShader(bounds),
+                      child: Image.asset(
+                        'assets/images/doctor_mustafa.png',
+                        width: 180,
+                        height: 260,
+                        fit: BoxFit.cover,
+                        alignment: Alignment.topCenter,
+                        semanticLabel: language.choose(
+                          'صورة الطبيب',
+                          'Doctor portrait',
+                        ),
                       ),
                     ),
                   ),
@@ -409,21 +467,33 @@ class _DoctorHero extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 18),
-            FilledButton.icon(
-              onPressed: onBook,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.turquoiseDark,
-                foregroundColor: AppColors.white,
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF0B3B8C), Color(0xFF0077E6)],
+                ),
+                borderRadius: BorderRadius.circular(28),
               ),
-              icon: Icon(
-                canRequestAppointment
-                    ? Icons.calendar_month_outlined
-                    : Icons.medical_services_outlined,
-              ),
-              label: Text(
-                canRequestAppointment
-                    ? language.choose('اطلب موعداً', 'Request an appointment')
-                    : language.choose('استعرض الخدمات', 'Explore services'),
+              child: FilledButton.icon(
+                onPressed: onBook,
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  foregroundColor: AppColors.white,
+                  shadowColor: Colors.transparent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(28),
+                  ),
+                ),
+                icon: Icon(
+                  canRequestAppointment
+                      ? Icons.calendar_month_outlined
+                      : Icons.medical_services_outlined,
+                ),
+                label: Text(
+                  canRequestAppointment
+                      ? language.choose('اطلب موعداً', 'Request an appointment')
+                      : language.choose('استعرض الخدمات', 'Explore services'),
+                ),
               ),
             ),
           ],

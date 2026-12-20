@@ -80,31 +80,60 @@ class ClinicShell extends StatefulWidget {
 
 class _ClinicShellState extends State<ClinicShell> {
   int _selectedIndex = 0;
+  bool _showAppointments = false;
+  final Set<String> _favoriteIds = {};
+
+  void _select(int index) => setState(() {
+    _showAppointments = false;
+    _selectedIndex = index;
+  });
+
+  void _openAppointments() => setState(() => _showAppointments = true);
+
+  void _toggleFavorite(String id) => setState(() {
+    if (!_favoriteIds.add(id)) _favoriteIds.remove(id);
+  });
 
   bool get isArabic => widget.language.isArabic;
 
   List<String> get _labels => isArabic
-      ? ['الرئيسية', 'الخدمات', 'المواعيد', 'العيادة']
-      : ['Home', 'Services', 'Appointments', 'Clinic'];
+      ? ['الرئيسية', 'المفضلة', 'الخدمات', 'الإشعارات', 'الإعدادات']
+      : ['Home', 'Favorites', 'Services', 'Notifications', 'Settings'];
 
   List<Widget> get _pages => [
     HomeScreen(
       auth: widget.auth,
       clinicRepository: widget.clinicRepository,
       language: widget.language,
-      onBookAppointment: () => setState(() => _selectedIndex = 2),
-      onViewServices: () => setState(() => _selectedIndex = 1),
-      onViewClinic: () => setState(() => _selectedIndex = 3),
+      onBookAppointment: _openAppointments,
+      onViewServices: () => _select(2),
+      onViewClinic: () => _select(4),
     ),
     ServicesScreen(
       clinicRepository: widget.clinicRepository,
       language: widget.language,
-      onBookAppointment: () => setState(() => _selectedIndex = 2),
+      onBookAppointment: _openAppointments,
+      favoriteIds: _favoriteIds,
+      onToggleFavorite: _toggleFavorite,
+      favoritesOnly: true,
     ),
-    AppointmentsScreen(
-      auth: widget.auth,
+    ServicesScreen(
       clinicRepository: widget.clinicRepository,
       language: widget.language,
+      onBookAppointment: _openAppointments,
+      favoriteIds: _favoriteIds,
+      onToggleFavorite: _toggleFavorite,
+    ),
+    Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(
+          isArabic
+              ? 'الإشعارات غير متاحة بعد'
+              : 'Notifications are not available yet',
+          textAlign: TextAlign.center,
+        ),
+      ),
     ),
     ClinicScreen(
       auth: widget.auth,
@@ -132,56 +161,93 @@ class _ClinicShellState extends State<ClinicShell> {
           appBar: AppBar(
             title: Row(
               children: [
-                const _BrandMark(size: 34),
+                const DentalToothMark(size: 34),
                 const SizedBox(width: 10),
-                Text(isArabic ? 'د. مصطفى' : 'Dr Mustafa'),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        isArabic ? 'د. مصطفى' : 'Dr Mustafa Alrefaie',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        isArabic ? 'الرفاعي · عيادة الأسنان' : 'Dental Clinic',
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
             actions: [
-              TextButton(
+              TextButton.icon(
                 onPressed: () => widget.onLanguageChanged(
                   isArabic ? AppLanguage.english : AppLanguage.arabic,
                 ),
-                child: Text(isArabic ? 'EN' : 'عربي'),
-              ),
-            ],
-          ),
-          body: Column(
-            children: [
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    if (constraints.maxWidth >= 900) {
-                      return Row(
-                        children: [
-                          NavigationRail(
-                            selectedIndex: _selectedIndex,
-                            onDestinationSelected: (index) =>
-                                setState(() => _selectedIndex = index),
-                            labelType: NavigationRailLabelType.all,
-                            destinations: _railDestinations,
-                          ),
-                          const VerticalDivider(width: 1),
-                          Expanded(child: _transitionPage(pages)),
-                        ],
-                      );
-                    }
-                    return _transitionPage(pages);
-                  },
+                icon: const Icon(Icons.language),
+                label: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [Text('عربي'), Text(' | '), Text('EN')],
                 ),
               ),
             ],
+          ),
+          body: SafeArea(
+            top: false,
+            bottom: false,
+            child: Column(
+              children: [
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      if (constraints.maxWidth >= 900) {
+                        return Row(
+                          children: [
+                            NavigationRail(
+                              selectedIndex: _selectedIndex,
+                              onDestinationSelected: (index) => _select(index),
+                              labelType: NavigationRailLabelType.all,
+                              destinations: _railDestinations,
+                            ),
+                            const VerticalDivider(width: 1),
+                            Expanded(child: _transitionPage(pages)),
+                          ],
+                        );
+                      }
+                      return _transitionPage(pages);
+                    },
+                  ),
+                ),
+              ],
+            ),
           ),
           bottomNavigationBar: LayoutBuilder(
             builder: (context, constraints) {
               if (MediaQuery.sizeOf(context).width >= 900) {
                 return const SizedBox.shrink();
               }
-              return NavigationBar(
-                selectedIndex: _selectedIndex,
-                onDestinationSelected: (index) =>
-                    setState(() => _selectedIndex = index),
-                destinations: _destinations,
+              return Container(
+                margin: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.navy.withValues(alpha: 0.12),
+                      blurRadius: 14,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: NavigationBar(
+                  selectedIndex: _selectedIndex,
+                  labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+                  onDestinationSelected: _select,
+                  destinations: _destinations,
+                ),
               );
             },
           ),
@@ -209,8 +275,16 @@ class _ClinicShellState extends State<ClinicShell> {
         ),
       ),
       child: KeyedSubtree(
-        key: ValueKey<int>(_selectedIndex),
-        child: pages[_selectedIndex],
+        key: ValueKey<String>(
+          _showAppointments ? 'appointments' : 'tab-$_selectedIndex',
+        ),
+        child: _showAppointments
+            ? AppointmentsScreen(
+                auth: widget.auth,
+                clinicRepository: widget.clinicRepository,
+                language: widget.language,
+              )
+            : pages[_selectedIndex],
       ),
     );
   }
@@ -227,52 +301,25 @@ class _ClinicShellState extends State<ClinicShell> {
   List<NavigationDestination> get _destinations {
     final List<IconData> icons = [
       Icons.home_outlined,
-      Icons.medical_services_outlined,
-      Icons.calendar_month_outlined,
-      Icons.location_on_outlined,
+      Icons.star_border,
+      Icons.favorite_border,
+      Icons.notifications_none,
+      Icons.settings_outlined,
     ];
     final List<IconData> selectedIcons = [
       Icons.home_rounded,
-      Icons.medical_services,
-      Icons.calendar_month,
-      Icons.location_on,
+      Icons.star,
+      Icons.favorite,
+      Icons.notifications,
+      Icons.settings,
     ];
     return [
       for (int index = 0; index < _labels.length; index++)
         NavigationDestination(
-          icon: index == 1
-              ? const DentalToothMark(size: 22)
-              : Icon(icons[index]),
-          selectedIcon: index == 1
-              ? const DentalToothMark(size: 24)
-              : Icon(selectedIcons[index]),
+          icon: Icon(icons[index]),
+          selectedIcon: Icon(selectedIcons[index]),
           label: _labels[index],
         ),
     ];
-  }
-}
-
-class _BrandMark extends StatelessWidget {
-  const _BrandMark({required this.size});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipOval(
-      child: Image.asset(
-        'assets/images/dr_mustafa_icon_source.png',
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => Container(
-          width: size,
-          height: size,
-          color: AppColors.navy,
-          alignment: Alignment.center,
-          child: const Icon(Icons.medical_services, color: AppColors.turquoise),
-        ),
-      ),
-    );
   }
 }

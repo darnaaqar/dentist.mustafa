@@ -56,6 +56,8 @@ flutter:
   assets:
     - assets/images/doctor_mustafa.png
     - assets/images/dr_mustafa_icon_source.png
+    - assets/images/stitch_clinic_background.png
+    - assets/images/stitch_tooth.png
     - assets/images/service_clear_aligners.jpg
     - assets/images/service_cosmetic_fillings.jpg
     - assets/images/service_digital_implants.jpg

@@ -23,7 +23,7 @@ void main() {
     expect(find.text('اطلب موعداً'), findsOneWidget);
     expect(find.textContaining('Demo'), findsNothing);
 
-    await tester.tap(find.text('المواعيد'));
+    await tester.tap(find.text('اطلب موعداً'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('تسجيل الدخول أو إنشاء حساب'));
     await tester.pumpAndSettle();
@@ -49,7 +49,7 @@ void main() {
     expect(catalog, hasLength(10));
     expect(catalog.any((service) => service.id == 'orthodontics'), isTrue);
 
-    await tester.tap(find.text('Clinic'));
+    await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Privacy and data'));
     await tester.pumpAndSettle();
