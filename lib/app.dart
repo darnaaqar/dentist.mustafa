@@ -7,6 +7,7 @@ import 'data/clinic_repository.dart';
 import 'features/appointments/appointments_screen.dart';
 import 'features/clinic/about_us_screen.dart';
 import 'features/clinic/contact_screen.dart';
+import 'features/clinic/gallery_screen.dart';
 import 'features/clinic/location_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/services/services_screen.dart';
@@ -233,6 +234,14 @@ class _ClinicShellState extends State<ClinicShell> {
       onLocation: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => LocationScreen(
+            clinicRepository: widget.clinicRepository,
+            language: widget.language,
+          ),
+        ),
+      ),
+      onOpenGallery: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => GalleryScreen(
             clinicRepository: widget.clinicRepository,
             language: widget.language,
           ),

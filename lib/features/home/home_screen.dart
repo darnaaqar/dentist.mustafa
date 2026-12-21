@@ -19,6 +19,7 @@ class HomeScreen extends StatefulWidget {
     required this.onAboutUs,
     required this.onContact,
     required this.onLocation,
+    required this.onOpenGallery,
   });
 
   final AuthController auth;
@@ -29,6 +30,7 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback onAboutUs;
   final VoidCallback onContact;
   final VoidCallback onLocation;
+  final VoidCallback onOpenGallery;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -36,7 +38,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late Future<ClinicProfile> _profile;
-  final GlobalKey _galleryKey = GlobalKey();
 
   bool get isArabic => widget.language.isArabic;
 
@@ -101,15 +102,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         onAboutUs: widget.onAboutUs,
                         onContact: widget.onContact,
                         onLocation: widget.onLocation,
-                        onGallery: () {
-                          final target = _galleryKey.currentContext;
-                          if (target != null) {
-                            Scrollable.ensureVisible(
-                              target,
-                              duration: const Duration(milliseconds: 300),
-                            );
-                          }
-                        },
+                        onGallery: widget.onOpenGallery,
                         onAppointment: widget.clinicRepository.isReadOnly
                             ? widget.onViewServices
                             : widget.onBookAppointment,
@@ -164,7 +157,6 @@ class _HomeScreenState extends State<HomeScreen> {
                             : widget.onBookAppointment,
                       ),
                       ClinicGallerySection(
-                        key: _galleryKey,
                         repository: widget.clinicRepository,
                         language: widget.language,
                       ),
