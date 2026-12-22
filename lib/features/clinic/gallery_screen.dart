@@ -37,13 +37,32 @@ class GalleryScreen extends StatelessWidget {
                   servicesSnapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());
               }
-              final clinicImages = gallerySnapshot.data ?? const [];
-              final services =
-                  (servicesSnapshot.data ?? const <ClinicService>[])
-                      .where((service) => service.galleryImages.isNotEmpty)
-                      .toList()
-                    ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
-              if (clinicImages.isEmpty && services.isEmpty) {
+              final items = gallerySnapshot.data ?? const <ClinicGalleryItem>[];
+              final clinicImages = items
+                  .where((item) => item.category == 'clinic')
+                  .toList();
+              final serviceImages = items
+                  .where((item) => item.category == 'service')
+                  .toList();
+              final services = servicesSnapshot.data ?? const <ClinicService>[];
+              final serviceById = {
+                for (final service in services) service.id: service,
+              };
+              final imagesByService = <String, List<ClinicGalleryItem>>{};
+              for (final image in serviceImages) {
+                final serviceId = image.serviceId;
+                if (serviceId == null || !serviceById.containsKey(serviceId)) {
+                  continue;
+                }
+                imagesByService.putIfAbsent(serviceId, () => []).add(image);
+              }
+              final serviceIds = imagesByService.keys.toList()
+                ..sort(
+                  (a, b) => serviceById[a]!.sortOrder.compareTo(
+                    serviceById[b]!.sortOrder,
+                  ),
+                );
+              if (clinicImages.isEmpty && serviceIds.isEmpty) {
                 return _GalleryMessage(
                   text: language.choose(
                     'لا توجد صور متاحة حالياً.',
@@ -64,13 +83,14 @@ class GalleryScreen extends StatelessWidget {
                         for (final item in clinicImages)
                           _ClinicImageTile(item: item, language: language),
                       ],
-                      if (services.isNotEmpty) ...[
+                      if (serviceIds.isNotEmpty) ...[
                         _GalleryHeading(
                           language.choose('صور الخدمات', 'Service images'),
                         ),
-                        for (final service in services)
+                        for (final serviceId in serviceIds)
                           _ServiceImageGallery(
-                            service: service,
+                            service: serviceById[serviceId]!,
+                            images: imagesByService[serviceId]!,
                             language: language,
                           ),
                       ],
@@ -146,14 +166,18 @@ class _ClinicImageTile extends StatelessWidget {
 }
 
 class _ServiceImageGallery extends StatelessWidget {
-  const _ServiceImageGallery({required this.service, required this.language});
+  const _ServiceImageGallery({
+    required this.service,
+    required this.images,
+    required this.language,
+  });
 
   final ClinicService service;
+  final List<ClinicGalleryItem> images;
   final AppLanguage language;
 
   @override
   Widget build(BuildContext context) {
-    final images = service.galleryImages;
     return Card(
       color: AppColors.white,
       elevation: 0,
@@ -171,7 +195,7 @@ class _ServiceImageGallery extends StatelessWidget {
             child: PageView.builder(
               itemCount: images.length,
               itemBuilder: (context, index) => Image.network(
-                images[index],
+                images[index].imageUrl,
                 fit: BoxFit.cover,
                 semanticLabel: service.name(language.isArabic),
                 loadingBuilder: (context, child, progress) => progress == null

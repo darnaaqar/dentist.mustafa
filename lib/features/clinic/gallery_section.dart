@@ -35,7 +35,9 @@ class ClinicGallerySection extends StatelessWidget {
             ),
           );
         }
-        final items = snapshot.data ?? const <ClinicGalleryItem>[];
+        final items = (snapshot.data ?? const <ClinicGalleryItem>[])
+            .where((item) => item.category == 'clinic')
+            .toList();
         if (items.isEmpty) return const SizedBox.shrink();
         return LayoutBuilder(
           builder: (context, constraints) {

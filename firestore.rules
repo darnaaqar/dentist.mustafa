@@ -55,7 +55,7 @@ service cloud.firestore {
       match /gallery/{galleryId} {
         allow read: if resource.data.active == true
             && resource.data.imageApproved == true
-            && resource.data.category == 'clinic';
+            && resource.data.category in ['clinic', 'service'];
         allow create, update, delete: if clinicAdmin(clinicId);
       }
 

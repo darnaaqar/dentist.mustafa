@@ -56,7 +56,7 @@ class FirestoreClinicRepository implements ClinicRepository {
         .collection('gallery')
         .where('active', isEqualTo: true)
         .where('imageApproved', isEqualTo: true)
-        .where('category', isEqualTo: 'clinic')
+        .where('category', whereIn: const ['clinic', 'service'])
         .orderBy('sortOrder')
         .snapshots()
         .map(

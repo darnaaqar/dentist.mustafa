@@ -57,6 +57,15 @@ beforeEach(async () => {
       sortOrder: 1,
       titleEn: 'Clinic interior',
     });
+    await setDoc(doc(db, `${clinicPath}/gallery/service-checkup-1`), {
+      active: true,
+      imageApproved: true,
+      category: 'service',
+      serviceId: 'checkup',
+      sortOrder: 2,
+      titleEn: 'Dental check-up 1',
+      imageUrl: 'https://images.example/checkup.jpg',
+    });
     await setDoc(doc(db, `${clinicPath}/gallery/before-after`), {
       active: true,
       imageApproved: true,
@@ -97,10 +106,13 @@ test('legacy root collections stay private in the new scoped app', async () => {
   await assertFails(getDoc(doc(db, 'settings/clinic')));
 });
 
-test('only approved clinic-interior images are public', async () => {
+test('only approved clinic and service images are public', async () => {
   const db = testEnvironment.unauthenticatedContext().firestore();
   await assertSucceeds(
     getDoc(doc(db, `${clinicPath}/gallery/clinic-interior`)),
+  );
+  await assertSucceeds(
+    getDoc(doc(db, `${clinicPath}/gallery/service-checkup-1`)),
   );
   await assertFails(
     getDoc(doc(db, `${clinicPath}/gallery/before-after`)),
@@ -111,12 +123,12 @@ test('only approved clinic-interior images are public', async () => {
         collection(db, `${clinicPath}/gallery`),
         where('active', '==', true),
         where('imageApproved', '==', true),
-        where('category', '==', 'clinic'),
+        where('category', 'in', ['clinic', 'service']),
         orderBy('sortOrder'),
       ),
     ),
   );
-  assert.equal(approvedGallery.size, 1);
+  assert.equal(approvedGallery.size, 2);
 });
 
 test('patients can create a future pending request for themselves only', async () => {

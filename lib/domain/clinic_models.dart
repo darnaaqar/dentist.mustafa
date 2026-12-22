@@ -218,6 +218,7 @@ class ClinicGalleryItem {
     required this.category,
     required this.sortOrder,
     required this.imageUrl,
+    this.serviceId,
   });
 
   final String id;
@@ -226,6 +227,7 @@ class ClinicGalleryItem {
   final String category;
   final int sortOrder;
   final String imageUrl;
+  final String? serviceId;
 
   String title(bool isArabic) => isArabic ? titleAr : titleEn;
 
@@ -237,6 +239,7 @@ class ClinicGalleryItem {
       category: data['category'] as String? ?? 'clinic',
       sortOrder: data['sortOrder'] as int? ?? 0,
       imageUrl: data['imageUrl'] as String? ?? '',
+      serviceId: data['serviceId'] as String?,
     );
   }
 }
